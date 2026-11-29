@@ -1,17 +1,25 @@
 import { useState } from "react";
 import { AdaptivePlanningPanel } from "../components/AdaptivePlanningPanel";
 import { ExecutionPanel } from "../components/ExecutionPanel";
-import { Icon } from "../components/Icon";
+import { ProgressInsights } from "../components/ProgressInsights";
 import { RevisionPanel } from "../components/RevisionPanel";
 import { TopicPerformancePanel } from "../components/TopicPerformancePanel";
 import { WeeklyReportPanel } from "../components/WeeklyReportPanel";
+import "./progress-v5.css";
 
 export function ProgressPage() {
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   return <section className="progress-page progress-insight-page page-frame">
-    <header className="page-header compact-header progress-insight-header"><div><span className="page-eyebrow">İlerleme</span><h1>Çalışma durumun</h1><p>Planın ve gerçek çalışmaların birlikte.</p></div></header>
-    <WeeklyReportPanel />
-    <details className="progress-secondary-tools"><summary>Konu performansı, tekrarlar ve plan uyumu</summary><TopicPerformancePanel /><RevisionPanel /><AdaptivePlanningPanel /></details>
-    <section className="records-section progress-records-section"><div className="section-bar"><div><span className="page-eyebrow">Kayıtlar</span><h2>Çalışma ve test araçları</h2></div><button className="secondary-action" type="button" aria-expanded={recordsOpen} onClick={() => setRecordsOpen((value) => !value)}><Icon name="timer" />{recordsOpen ? "Kapat" : "Kayıtları Aç"}</button></div>{recordsOpen && <div className="records-reveal"><ExecutionPanel /></div>}</section>
+    <header className="page-header compact-header progress-insight-header"><h1>İlerleme</h1></header>
+    <ProgressInsights />
+    <details className="pi-secondary" onToggle={event => setToolsOpen(event.currentTarget.open)}>
+      <summary>Plan uyumu, konu performansı ve tekrarlar</summary>
+      {toolsOpen && <div><WeeklyReportPanel /><TopicPerformancePanel /><RevisionPanel /><AdaptivePlanningPanel /></div>}
+    </details>
+    <details className="pi-secondary" onToggle={event => setRecordsOpen(event.currentTarget.open)}>
+      <summary>Çalışma ve test kayıtları</summary>
+      {recordsOpen && <div className="records-reveal"><ExecutionPanel /></div>}
+    </details>
   </section>;
 }

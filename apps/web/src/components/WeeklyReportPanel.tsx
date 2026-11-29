@@ -22,17 +22,21 @@ interface ComparisonRow {
 }
 
 export function WeeklyReportPanel() {
-  const { data: roadmap, loading: roadmapLoading, error: roadmapError, retry: retryRoadmap } = useRoadmap();
+  const { data: roadmap, loading: roadmapLoading, error: roadmapError, retry: retryRoadmap } = useRoadmap({ readOnly: true });
   const [report, setReport] = useState<WeeklyReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(true);
   const [reportError, setReportError] = useState(false);
   const [showAllSubjects, setShowAllSubjects] = useState(false);
 
   const loadReport = useCallback(async () => {
+    setReportLoading(true);
     try {
-      setReport(await callAppApi<WeeklyReport>("/reports/weekly/generate", { method: "POST" }));
+      setReport(await callAppApi<WeeklyReport | null>("/reports/weekly/current"));
       setReportError(false);
     } catch {
       setReportError(true);
+    } finally {
+      setReportLoading(false);
     }
   }, []);
 
@@ -80,7 +84,7 @@ export function WeeklyReportPanel() {
     .map((row) => ({ ...row, difference: row.actual - row.planned }))
     .filter((row) => Math.abs(row.difference) >= 5)
     .sort((left, right) => Math.abs(right.difference) - Math.abs(left.difference))[0];
-  const loading = !report && !reportError || roadmapLoading;
+  const loading = reportLoading || roadmapLoading;
   const error = reportError || roadmapError;
   const subjectsWithData = subjects.filter((subject) => subject.actual > 0);
   const subjectsWithoutData = subjects.length - subjectsWithData.length;
@@ -104,7 +108,7 @@ export function WeeklyReportPanel() {
         </div>
         <div className="weekly-analysis-progress" role="progressbar" aria-label="Haftalık plan ilerlemesi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={weeklyPercent}><i style={{ "--analysis-progress": `${weeklyPercent}%` } as CSSProperties} /></div>
         <p className="weekly-progress-copy"><span>{compactMinutesLabel(report.actual_minutes)} / {compactMinutesLabel(report.planned_minutes)} plan</span><small>%{weeklyPercent}</small></p>
-      </> : <p className="analysis-empty">Henüz çalışma kaydı yok.</p>}
+      </> : <p className="analysis-empty">Bu haftanın raporu henüz hazır değil.</p>}
     </section>
 
     <section className="progress-analysis-section plan-actual-section" aria-labelledby="plan-actual-title">
