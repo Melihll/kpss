@@ -13,6 +13,7 @@ import type { TaskActionPreviewAction } from "../lib/task-action-preview-ui";
 import { Icon } from "./Icon";
 import type { PhysicalFinishCapture } from "../lib/physical-study-finish";
 import { PhysicalStudyFinishDialog } from "./PhysicalStudyFinishDialog";
+import { SessionDurationReviewDialog } from "./SessionDurationReviewDialog";
 import { ProactiveCoachSurface } from "./ProactiveCoachSurface";
 import { TaskMaterialActions, TaskMaterialSummary } from "./TaskMaterialSummary";
 import { useTaskMaterialDrawer } from "../hooks/useTaskMaterialDrawer";
@@ -124,6 +125,7 @@ export function StudyTodayPanel({ focus = false, visible = true, onCoach }: { fo
     action: TaskActionPreviewAction;
   } | null>(null);
   const [physicalFinishOpen, setPhysicalFinishOpen] = useState(false);
+  const [durationReview, setDurationReview] = useState<{ sessionId: string; completedThroughPage?: number } | null>(null);
   const [completionNotice, setCompletionNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [pageDraft, setPageDraft] = useState("");
@@ -203,7 +205,7 @@ export function StudyTodayPanel({ focus = false, visible = true, onCoach }: { fo
     const result = await act(() => callAppApi<{ outcome?: string }>(`/study-sessions/${active.id}/finish`, {
       method: "POST",
       ...(completedThroughPage === undefined ? {} : { body: { completedThroughPage } }),
-    }));
+    }).catch(caught => { if (caught instanceof AppApiError && caught.code === "SESSION_DURATION_CONFIRMATION_REQUIRED") { setPhysicalFinishOpen(false); setDurationReview({ sessionId: active.id, completedThroughPage }); } throw caught; }));
     if (!result) return false;
     setCompletionNotice(result.outcome === "completed_with_evidence"
       ? "Çalışma ve sayfa ilerlemesi kaydedildi."
@@ -329,7 +331,7 @@ export function StudyTodayPanel({ focus = false, visible = true, onCoach }: { fo
         <div className="workspace-card-top"><span className="focus-label">Şimdi</span>{!focus && <Link to="/session" className="workspace-focus-link"><Icon name="target" size={17} />Odak görünümü</Link>}</div>
         <div className="focus-status"><i />{paused ? "Moladasın" : "Çalışıyorsun"}</div>
         <div className="focus-main"><span>{active.tasks?.title?.split(" · ")[0] ?? "Çalışma"}</span><h2>{active.tasks?.title ? taskName({ title: active.tasks.title }) : "Aktif çalışma"}</h2></div>
-        <div className="active-counters"><div><strong>{elapsed}</strong><span>dk çalışıldı</span></div>{activePlanned > 0 && <div><strong>{Math.max(0, activePlanned - elapsed)}</strong><span>dk kaldı</span></div>}</div>
+        <div className="active-counters"><div><strong>{elapsed}</strong><span>dk sayaç</span></div>{activePlanned > 0 && <div><strong>{Math.max(0, activePlanned - elapsed)}</strong><span>dk kaldı</span></div>}</div>
         {activeTask && <TaskMaterialSummary task={activeTask} />}
         <div className="focus-session-actions">
           <button
@@ -380,6 +382,7 @@ export function StudyTodayPanel({ focus = false, visible = true, onCoach }: { fo
 
     {!focus && visible && <ProactiveCoachSurface />}
 
+    {durationReview && <SessionDurationReviewDialog {...durationReview} onClose={() => setDurationReview(null)} onSaved={actual => { setActionError(null); setDurationReview(null); setCompletionNotice(actual ? `${actual} dakika gerçek çalışma kaydedildi.` : "Oturum çalışılmamış olarak kapatıldı; kredi oluşmadı."); void load(); window.dispatchEvent(new Event("kpss:execution-changed")); }} />}
     <PhysicalStudyFinishDialog
       capture={physicalFinishOpen ? active?.physicalCapture ?? null : null}
       busy={busy}

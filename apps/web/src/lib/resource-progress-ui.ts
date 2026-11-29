@@ -18,12 +18,12 @@ export interface ResourceProgressResponse {
 }
 
 export function resourceProgressPercent(
-  forecastPercent: number,
-  forecastCompleted: boolean,
+  _forecastPercent: number,
+  _forecastCompleted: boolean,
   pageProgress: ResourcePageProgress | null,
-): number {
+): number | null {
   if (pageProgress) return pageProgress.progressPercent;
-  return forecastCompleted ? 100 : forecastPercent;
+  return null;
 }
 
 export function resourcePageLabel(

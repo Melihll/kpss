@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ResourceDetailDrawer, type ResourceDetailTab } from "../components/ResourceDetailDrawer";
 import { callAppApi } from "../lib/app-api";
-import type { ResourcePageProgress, ResourceProgressResponse } from "../lib/resource-progress-ui";
+import { resourceProgressPercent, type ResourcePageProgress, type ResourceProgressResponse } from "../lib/resource-progress-ui";
 import { useRoadmap } from "../hooks/useRoadmap";
 import { useResourceDiscovery } from "../hooks/useResourceDiscovery";
 import { dateLabel, isoToday, RESOURCE_TYPE_LABELS, type ResourceForecast } from "../lib/roadmap";
@@ -20,9 +20,9 @@ function finishDateLabel(value: string) {
   return dateLabel(value, year === new Date().getFullYear() ? {} : { year: "numeric" });
 }
 
-function resourceState(resource: ResourceForecast, index: number, currentIndex: number): ResourceState {
-  if (resource.completed) return "completed";
-  if (resource.progressPercent > 0) return "active";
+function resourceState(resource: ResourceForecast, index: number, currentIndex: number, pageProgress: ResourcePageProgress | null): ResourceState {
+  if (pageProgress?.completed) return "completed";
+  if ((pageProgress?.currentPage ?? 0) > 0 || resource.actualMinutes > 0) return "active";
   if (index === currentIndex) return "priority";
   if (currentIndex >= 0 && index === currentIndex + 1) return "queued";
   return "waiting";
@@ -85,7 +85,7 @@ export function ResourcesPage() {
   }, [selectedIndex]);
 
   const subject = subjects.find((item) => item.subjectId === displayedSubjectId) ?? subjects[0];
-  const currentIndex = subject?.resources.findIndex((resource) => !resource.completed) ?? -1;
+  const currentIndex = subject?.resources.findIndex((resource) => !pageProgressByResource[resource.resourceId]?.completed) ?? -1;
 
   useEffect(() => {
     const resources = subject?.resources ?? [];
@@ -173,20 +173,20 @@ export function ResourcesPage() {
         {subject?.newSourceDate && <aside className="new-resource-callout"><span className="resource-callout-icon"><Icon name="spark" /></span><div><span>Yeni kaynak zamanı</span><strong>{subject.subjectName}</strong><p>Mevcut kaynak havuzu tahmini <b>{finishDateLabel(subject.newSourceDate)}</b> tarihinde tamamlanıyor.</p></div></aside>}
 
         {subject?.resources.length ? <div className="resource-pipeline">{subject.resources.map((resource, index) => {
-          const state = resourceState(resource, index, currentIndex);
           const pageProgress = pageProgressByResource[resource.resourceId] ?? null;
-          const progress = pageProgress?.progressPercent ?? (resource.completed ? 100 : resource.progressPercent);
+          const state = resourceState(resource, index, currentIndex, pageProgress);
+          const progress = resourceProgressPercent(resource.progressPercent,resource.completed,pageProgress);
           const resumeTask = data?.currentWeek?.tasks.find((task) => task.planned_date === isoToday() && !["completed", "cancelled"].includes(task.status) && taskMaterialResourceId(task) === resource.resourceId);
           return <article className={`library-resource-row is-${state}`} style={{ "--resource-row-delay": `${index * 32}ms` } as CSSProperties} key={resource.resourceId}>
             <span className="resource-sequence" aria-hidden="true">{state === "completed" ? <Icon name="check" weight="bold" /> : String(index + 1).padStart(2, "0")}</span>
             <div className="resource-primary"><div className="resource-kicker"><span>{STATE_LABELS[state]}</span><i aria-hidden="true">·</i><small>{RESOURCE_TYPE_LABELS[resource.resourceType ?? ""] ?? "Kaynak"}</small></div><strong>{resource.resourceName}</strong><small>{resource.publisher || "Yayıncı bilgisi yok"}</small></div>
-            <div className={`library-progress ${progress > 0 ? "has-progress" : "zero-progress"}`} aria-label={pageProgress ? `Sayfa ilerlemesi yüzde ${progress}` : `İlerleme yüzde ${progress}`}>
-              {progress > 0 ? <><div><i style={{ width: `${progress}%` }} /></div><strong>%{progress}</strong></> : <span>Henüz başlanmadı</span>}
+            <div className={`library-progress ${(progress ?? 0) > 0 ? "has-progress" : "zero-progress"}`} aria-label={pageProgress ? `Sayfa ilerlemesi yüzde ${progress}` : "Materyal ilerlemesi bilinmiyor"}>
+              {progress === null ? <span>Materyal ilerlemesi için kaynağı aç</span> : progress > 0 ? <><div><i style={{ width: `${progress}%` }} /></div><strong>%{progress}</strong></> : <span>Henüz başlanmadı</span>}
               {pageProgress && <small>{pageProgress.currentPage} / {pageProgress.totalPages} sayfa</small>}
             </div>
             <div className="library-finish">
-              <span>Tahmini bitiş</span>
-              <strong>{resource.completed ? "Tamamlandı" : resource.forecastFinishDate ? finishDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong>
+              <span>Tahmini çalışma bitişi</span>
+              <strong>{pageProgress?.completed ? "Tamamlandı" : resource.forecastFinishDate ? finishDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong>
               <div className="resource-material-actions">
                 <Link className="resource-continue-link" to={resumeTask ? `/?task=${resumeTask.id}` : `/week?resource=${resource.resourceId}`}>{resumeTask ? "Çalışmaya dön →" : "Görev planla →"}</Link>
                 <button

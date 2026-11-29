@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { callAppApi, AppApiError, FRIENDLY_API_ERRORS } from "../lib/app-api";
 import { supabase } from "../lib/supabase";
 import type { PhysicalFinishCapture } from "../lib/physical-study-finish";
 import { PhysicalStudyFinishDialog } from "./PhysicalStudyFinishDialog";
+import { SessionDurationReviewDialog } from "./SessionDurationReviewDialog";
 
 const EXECUTION_CHANGED_EVENT = "kpss:execution-changed";
 
@@ -81,6 +82,8 @@ export function ExecutionPanel() {
   const [retroIntent, setRetroIntent] = useState<"" | "extra" | "replace_planned_task">("");
   const [substitutionPreview, setSubstitutionPreview] = useState<SubstitutionPreview | null>(null);
   const [physicalFinishOpen, setPhysicalFinishOpen] = useState(false);
+  const [durationReview, setDurationReview] = useState<{ sessionId: string; completedThroughPage?: number } | null>(null);
+  const retroactiveOperation = useRef<{ fingerprint: string; id: string } | null>(null);
   const [completionNotice, setCompletionNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -141,7 +144,7 @@ export function ExecutionPanel() {
     const result = await act(() => callAppApi<any>(`/study-sessions/${active.id}/finish`, {
       method: "POST",
       ...(completedThroughPage === undefined ? {} : { body: { completedThroughPage } }),
-    }));
+    }).catch(caught => { if (caught instanceof AppApiError && caught.code === "SESSION_DURATION_CONFIRMATION_REQUIRED") { setPhysicalFinishOpen(false); setDurationReview({ sessionId: active.id, completedThroughPage }); } throw caught; }));
     if (!result) return false;
     setCompletionNotice(result.outcome === "completed_with_evidence"
       ? "Çalışma ve sayfa ilerlemesi atomik olarak kaydedildi."
@@ -165,13 +168,14 @@ export function ExecutionPanel() {
     const subjectId=String(fields.get("subjectId")||"")||null;
     const topicId=String(fields.get("topicId")||"")||null;
     const note=String(fields.get("note")||"")||null;
-    const recordIdempotencyKey=`retroactive:${crypto.randomUUID()}`;
+    const fingerprint=JSON.stringify({taskId,subjectId,topicId,durationMinutes,note,profileId});
+    if(retroactiveOperation.current?.fingerprint!==fingerprint)retroactiveOperation.current={fingerprint,id:crypto.randomUUID()};
     setBusy(true); setError(null); setSubstitutionPreview(null);
     try {
-      const recorded=await callAppApi<any>("/study-sessions/retroactive",{
+      const recorded=await callAppApi<any>("/study-sessions/retroactive-confirm",{
         method:"POST",
-        body:{taskId,subjectId,curriculumNodeId:topicId,durationMinutes,note,
-          accountingIntent:taskId?"planned":"extra",idempotencyKey:recordIdempotencyKey},
+        body:{intent:"record_confirmed_actual_minutes",confirmed:true,operationId:retroactiveOperation.current.id,examProfileId:profileId,taskId,subjectId,curriculumNodeId:topicId,durationMinutes,note,
+          accountingIntent:taskId?"planned":"extra"},
       });
       if (!taskId && retroIntent==="replace_planned_task") {
         const sourceTaskId=String(fields.get("sourceTaskId")||"");
@@ -187,6 +191,7 @@ export function ExecutionPanel() {
       }
       await load(); window.dispatchEvent(new Event(EXECUTION_CHANGED_EVENT));
       form.reset(); setRetroTaskId(""); setRetroIntent("");
+      retroactiveOperation.current=null;
     } catch(caught) { setError(message(caught)); }
     finally { setBusy(false); }
   }
@@ -276,6 +281,7 @@ export function ExecutionPanel() {
       </div>
     </article>}
 
+    {durationReview && <SessionDurationReviewDialog {...durationReview} onClose={() => setDurationReview(null)} onSaved={actual => { setError(null); setDurationReview(null); setCompletionNotice(actual ? `${actual} dakika gerçek çalışma kaydedildi.` : "Oturum çalışılmamış olarak kapatıldı; kredi oluşmadı."); void load(); window.dispatchEvent(new Event(EXECUTION_CHANGED_EVENT)); }} />}
     <PhysicalStudyFinishDialog
       capture={physicalFinishOpen ? active?.physicalCapture ?? null : null}
       busy={busy}

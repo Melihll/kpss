@@ -190,12 +190,12 @@ export function RoadmapPage() {
         {periods.length > 0 && <div className="academic-period"><Icon name="calendar" /><div><span>{periods[0]!.name}</span><strong>{contextualDateLabel(periods[0]!.startDate)} — {contextualDateLabel(periods[0]!.endDate)}</strong><small>Bu dönemde KPSS çalışma yükü azaltıldı.</small></div><div><small>Normal ay</small><strong>{compactMinutesLabel(data?.strategy?.monthlyTargetMinutes ?? 0)}</strong><small>Bu ay</small><strong>{compactMinutesLabel(month.plannedMinutes)}</strong></div></div>}
 
         {activeResources.length > 0 && <div className="section-bar"><h3>Bu ayın kaynakları</h3><span>{activeResources.length} kaynak</span></div>}
-        {activeResources.length ? <div className="month-resource-status">{(showAllResources ? activeResources : activeResources.slice(0, 6)).map((resource, index) => <article style={{ animationDelay: `${Math.min(index, 5) * 25}ms` }} key={resource.resourceId}>
+        {activeResources.length ? <div className="month-resource-status" aria-label="Çalışma süresi hedefleri; sayfa veya video ilerlemesi değildir">{(showAllResources ? activeResources : activeResources.slice(0, 6)).map((resource, index) => <article style={{ animationDelay: `${Math.min(index, 5) * 25}ms` }} key={resource.resourceId}>
           <div className="month-resource-copy"><span>{resource.subjectName}</span><strong>{resource.resourceName}</strong></div>
           <div className={`month-resource-progress ${resource.progressPercent > 0 ? "has-progress" : "zero-progress"}`}>
-            {resource.progressPercent > 0 ? <><div><i style={{ width: `${resource.progressPercent}%` }} /></div><span>%{resource.progressPercent}</span></> : <span>Henüz başlanmadı</span>}
+            {resource.progressPercent > 0 ? <><div><i style={{ width: `${resource.progressPercent}%` }} /></div><span>Süre hedefi %{resource.progressPercent}</span></> : <span>Henüz başlanmadı</span>}
           </div>
-          <div className="month-resource-finish"><span>Tahmini bitiş</span><strong>{resource.completed ? "Tamamlandı" : resource.forecastFinishDate ? contextualDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong></div>
+          <div className="month-resource-finish"><span>Tahmini çalışma bitişi</span><strong>{resource.completed ? "Süre hedefi karşılandı" : resource.forecastFinishDate ? contextualDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong></div>
         </article>)}</div> : <div className="plain-empty roadmap-resource-empty">Bu ay aktif kaynak tahmini yok.</div>}
         {activeResources.length > 6 && <button className="secondary-action" type="button" aria-expanded={showAllResources} onClick={() => setShowAllResources((value) => !value)}>{showAllResources ? "Daha az göster" : "Tüm kaynakları göster"}</button>}
 
