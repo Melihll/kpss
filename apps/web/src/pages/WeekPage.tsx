@@ -343,9 +343,14 @@ export function WeekPage() {
     </select></label>}
     <button className="wv-button wv-icon-button" type="button" aria-label="Yenile" title="Yenile" disabled={loading} onClick={() => void retry()}><Icon name="repeat" size={17} /></button>
   </div>;
-  const canOpenEditor = WeeklyPlanEditor && data && ownerId && date && canOpenWeekEditor(data);
-  const actions = (canOpenEditor || (demo && current && date)) && <div className="wv-header-actions">
-    {canOpenEditor && <button className="wv-button week-editor-trigger" type="button" onClick={() => setEditor({ base: data, ownerId, date, requestedWeek })}><Icon name="calendar" size={17} />Haftayı Düzenle</button>}
+  const nextWeekSelected = data?.weekStart === data?.nextWeek;
+  const canOpenEditor = WeeklyPlanEditor && data && ownerId && date && data.plans.length > 0 && canOpenWeekEditor(data);
+  const nextWeekUrl = data && ownerId && !demo && data.hasAnyPlan && data.nextWeek > data.currentWeek
+    && (current || (nextWeekSelected && !data.plans.length))
+    ? `/first-plan?${new URLSearchParams({ mode: "weekly", profileId: data.profileId, weekStart: data.nextWeek, intent: "next-week" })}` : null;
+  const actions = (canOpenEditor || nextWeekUrl || (demo && current && date)) && <div className="wv-header-actions">
+    {canOpenEditor && <button className="wv-button week-editor-trigger" type="button" onClick={() => setEditor({ base: data, ownerId, date: date < data.today ? data.today : date, requestedWeek })}><Icon name="calendar" size={17} />{current ? "Bu Haftayı Düzenle" : "Gelecek Haftayı Düzenle"}</button>}
+    {nextWeekUrl && <Link className="wv-button wv-primary" to={nextWeekUrl}><span aria-hidden="true">+</span>Gelecek Haftayı Oluştur</Link>}
     {demo && current && date && <>
       <button className="wv-button" type="button" onClick={() => setDemoRequest({ kind: "edit", date })}>Planı düzenle</button>
       <button className="wv-button wv-primary" type="button" onClick={() => setDemoRequest({ kind: "add", date })}>Görev Ekle</button>
@@ -377,9 +382,8 @@ export function WeekPage() {
     {data && <>
       {data.capacityStatus !== "SUPPORTED" && <div className="wv-notice" role="status"><p>{WEEK_STATUS[data.capacityStatus] ?? data.capacityStatus}</p><Link to="/onboarding?step=capacity">Zamanını gözden geçir</Link></div>}
       {!!data.dataWarnings.length && <p className="wv-notice" role="status">Bazı süreler ve ilerleme kayıtları doğrulanamadı. Verileri yenileyip mevcut çalışmanı Bugün’den kontrol edebilirsin.</p>}
-      {data.initialPlanStartDate && <div className="wv-notice">
-        {data.initialPlanStartDate > data.today && <p>İlk planın {initialDateLabel(data.initialPlanStartDate)} başlıyor.</p>}
-        <Link to={`/first-plan?mode=weekly&profileId=${data.profileId}&weekStart=${data.nextWeek}`}>Gelecek haftanı planla</Link>
+      {data.initialPlanStartDate && data.initialPlanStartDate > data.today && <div className="wv-notice">
+        <p>İlk planın {initialDateLabel(data.initialPlanStartDate)} başlıyor.</p>
       </div>}
       {!data.totals.taskCount && <div className="wv-notice">
         <h2>Bu haftada planlanmış çalışma yok</h2>
