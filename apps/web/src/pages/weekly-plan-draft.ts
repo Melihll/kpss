@@ -1,10 +1,10 @@
-import type { InitialReadiness } from "../lib/initial-manual-plan";
+import type { InitialReadiness, InitialResource } from "../lib/initial-manual-plan";
 import { MANUAL_WEEK_PLAN_VERSION, type ManualWeekTopic } from "../lib/manual-week-plan";
 import { addDays, taskName } from "../lib/roadmap";
 import { canQuickEditWeekTask } from "../lib/week-interactions";
 import type { WeekTask, WeeklyStudyView } from "../lib/weekly-study-view";
 
-export type PlanCatalog = { subjects: Array<{ id: string; name: string }>; topics: ManualWeekTopic[] };
+export type PlanCatalog = { subjects: Array<{ id: string; name: string }>; topics: ManualWeekTopic[]; resources: InitialResource[] };
 
 export function planCatalog(data: InitialReadiness & { topics?: ManualWeekTopic[] }, profileId: string, weekStart: string): PlanCatalog {
   if (data.contractVersion !== MANUAL_WEEK_PLAN_VERSION || data.capabilityVersion !== 1 || data.profileId !== profileId || data.weekStartDate !== weekStart || !Array.isArray(data.topics)) {
@@ -13,6 +13,7 @@ export function planCatalog(data: InitialReadiness & { topics?: ManualWeekTopic[
   const subjects = new Map(data.resources.map(resource => [resource.subjectId, resource.subjectName]));
   for (const subject of data.subjectsWithoutSources) subjects.set(subject.subjectId, subject.name);
   return {
+    resources: data.resources,
     subjects: [...subjects].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "tr")),
     topics: data.topics.filter(topic => subjects.has(topic.subjectId) && ["topic", "subtopic"].includes(topic.nodeType)),
   };
@@ -26,6 +27,8 @@ export interface DraftStudy {
   subjectName: string;
   topicName: string;
   minutes: number;
+  resourceId?: string;
+  workMode?: string;
   locked: boolean;
   counts: boolean;
 }

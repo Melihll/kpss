@@ -16,8 +16,8 @@ import "./week-v5.css";
 import type { WeekDemoRequest } from "./WeekDemoPanels";
 
 const WeekDemoPanels = import.meta.env.DEV ? lazy(() => import("./WeekDemoPanels")) : null;
-const WeeklyPlanEditor = import.meta.env.VITE_KPSS_WEEK_EDITOR_PREVIEW === "true"
-  ? lazy(() => import("./WeeklyPlanEditor").then(module => ({ default: module.WeeklyPlanEditor }))) : null;
+const WeeklyPlanEditor = lazy(() => import("./WeeklyPlanEditor").then(module => ({ default: module.WeeklyPlanEditor })));
+const currentWeekEditingEnabled = import.meta.env.VITE_KPSS_WEEK_EDITOR_PREVIEW === "true";
 
 const STATUSES: Record<string, string> = {
   planned: "Planlandı", ready: "Hazır", pending: "Bekliyor", in_progress: "Çalışılıyor",
@@ -268,11 +268,13 @@ function DayStudySummary({ day, today, study, demo }: {
 export function WeekPage() {
   const [params, setParams] = useSearchParams();
   const requestedWeek = params.get("weekStart") ?? undefined;
+  const createRequested = params.get("edit") === "create";
   const { data, ownerId, loading, error, retry } = useWeeklyStudyView(requestedWeek);
   const [selectedDate, setSelectedDate] = useState("");
   const [onlyRemaining, setOnlyRemaining] = useState(false);
   const [demoRequest, setDemoRequest] = useState<WeekDemoRequest | null>(null);
-  const [editor, setEditor] = useState<{ base: WeeklyStudyView; ownerId: string; date: string; requestedWeek?: string } | null>(null);
+  const [editor, setEditor] = useState<{ base: WeeklyStudyView; ownerId: string; date: string; requestedWeek?: string; creating?: boolean } | null>(null);
+  const [createdWeek, setCreatedWeek] = useState<{ week: string; owner: string; profile: string }>();
   const [savedDraft, setSavedDraft] = useState<{ profileId: string; ownerId: string; weekStart: string; revision: string; studies: DraftStudy[] } | null>(null);
   const page = useRef<HTMLElement>(null);
   const restoreEditorFocus = useRef(false);
@@ -285,17 +287,30 @@ export function WeekPage() {
   const day = data?.days.find(item => item.date === selectedDate)
     ?? data?.days.find(item => item.date === data.today) ?? data?.days[0];
   const date = day?.date;
-  const editorOpen = Boolean(editor && requestedWeek === editor.requestedWeek && (!ownerId || ownerId === editor.ownerId)
+  const editorOpen = Boolean(editor && requestedWeek === editor.requestedWeek && Boolean(editor.creating) === createRequested && (!ownerId || ownerId === editor.ownerId)
     && (!data || data.profileId === editor.base.profileId));
   const sameDraft = (view: WeeklyStudyView, owner?: string) => savedDraft && savedDraft.ownerId === owner
     && savedDraft.profileId === view.profileId && savedDraft.weekStart === view.weekStart && savedDraft.revision === view.revision;
-  const closeEditor = () => { restoreEditorFocus.current = true; setEditor(null); };
+  const closeEditor = () => {
+    restoreEditorFocus.current = true;
+    setEditor(null);
+    if (createRequested) {
+      const next = new URLSearchParams(params);
+      next.delete("edit");
+      setParams(next, { replace: true });
+    }
+  };
   useEffect(() => { if (editor && !editorOpen) setEditor(null); }, [editor, editorOpen]);
+  useEffect(() => {
+    if (!createRequested || editor || !data || !ownerId || demo || !data.hasAnyPlan
+      || data.weekStart !== requestedWeek || data.weekStart !== data.nextWeek || data.plans.length || !canOpenWeekEditor(data)) return;
+    setEditor({ base: data, ownerId, date: data.weekStart, requestedWeek, creating: true });
+  }, [createRequested, editor, data, ownerId, demo, requestedWeek]);
   useEffect(() => {
     if (!editor && restoreEditorFocus.current && data) {
       restoreEditorFocus.current = false;
-      const trigger = [...(page.current?.querySelectorAll<HTMLButtonElement>(".week-editor-trigger") ?? [])].find(button => button.offsetParent !== null);
-      trigger?.focus({ preventScroll: true });
+      const trigger = [...(page.current?.querySelectorAll<HTMLElement>(".week-editor-trigger") ?? [])].find(element => element.offsetParent !== null);
+      (trigger ?? page.current?.querySelector<HTMLElement>(".wv-header h1"))?.focus({ preventScroll: true });
     }
   }, [data, editor]);
   const closePanel = () => {
@@ -330,6 +345,7 @@ export function WeekPage() {
   }, [data, demoRequest, reduced]);
   const updateWeek = (week?: string) => {
     const next = new URLSearchParams(params);
+    next.delete("edit");
     if (week) next.set("weekStart", week);
     else next.delete("weekStart");
     setSelectedDate("");
@@ -344,23 +360,28 @@ export function WeekPage() {
     <button className="wv-button wv-icon-button" type="button" aria-label="Yenile" title="Yenile" disabled={loading} onClick={() => void retry()}><Icon name="repeat" size={17} /></button>
   </div>;
   const nextWeekSelected = data?.weekStart === data?.nextWeek;
-  const canOpenEditor = WeeklyPlanEditor && data && ownerId && date && data.plans.length > 0 && canOpenWeekEditor(data);
+  const canOpenEditor = currentWeekEditingEnabled && data && ownerId && date && data.plans.length > 0 && canOpenWeekEditor(data);
   const nextWeekUrl = data && ownerId && !demo && data.hasAnyPlan && data.nextWeek > data.currentWeek
     && (current || (nextWeekSelected && !data.plans.length))
-    ? `/first-plan?${new URLSearchParams({ mode: "weekly", profileId: data.profileId, weekStart: data.nextWeek, intent: "next-week" })}` : null;
+    ? `/week?${new URLSearchParams({ weekStart: data.nextWeek, edit: "create" })}` : null;
   const actions = (canOpenEditor || nextWeekUrl || (demo && current && date)) && <div className="wv-header-actions">
     {canOpenEditor && <button className="wv-button week-editor-trigger" type="button" onClick={() => setEditor({ base: data, ownerId, date: date < data.today ? data.today : date, requestedWeek })}><Icon name="calendar" size={17} />{current ? "Bu Haftayı Düzenle" : "Gelecek Haftayı Düzenle"}</button>}
-    {nextWeekUrl && <Link className="wv-button wv-primary" to={nextWeekUrl}><span aria-hidden="true">+</span>Gelecek Haftayı Oluştur</Link>}
+    {nextWeekUrl && <Link className="wv-button wv-primary week-editor-trigger" to={nextWeekUrl}><span aria-hidden="true">+</span>Gelecek Haftayı Oluştur</Link>}
     {demo && current && date && <>
       <button className="wv-button" type="button" onClick={() => setDemoRequest({ kind: "edit", date })}>Planı düzenle</button>
       <button className="wv-button wv-primary" type="button" onClick={() => setDemoRequest({ kind: "add", date })}>Görev Ekle</button>
     </>}
   </div>;
 
-  if (WeeklyPlanEditor && editorOpen && editor) return <section className="wv-page wv-v5 week-editor-page" data-reduced-motion={reduced}>
+  if (editorOpen && editor) return <section className="wv-page wv-v5 week-editor-page" data-reduced-motion={reduced}>
     <Suspense fallback={<p role="status">Haftalık plan editörü yükleniyor…</p>}>
-      <WeeklyPlanEditor base={editor.base} ownerId={editor.ownerId} initialDate={editor.date} liveView={data}
-        previousDraft={sameDraft(editor.base, editor.ownerId) ? savedDraft?.studies : undefined} onClose={closeEditor}
+      <WeeklyPlanEditor key={`${editor.ownerId}:${editor.base.profileId}:${editor.base.weekStart}`} base={editor.base} ownerId={editor.ownerId} initialDate={editor.date} liveView={data} creating={editor.creating}
+        previousDraft={!editor.creating && sameDraft(editor.base, editor.ownerId) ? savedDraft?.studies : undefined} onClose={closeEditor}
+        onCreated={() => {
+          setCreatedWeek({ week: editor.base.weekStart, owner: editor.ownerId, profile: editor.base.profileId });
+          closeEditor();
+          window.dispatchEvent(new Event("kpss:execution-changed"));
+        }}
         onPreviewSave={studies => {
           setSavedDraft({ profileId: editor.base.profileId, ownerId: editor.ownerId, weekStart: editor.base.weekStart, revision: editor.base.revision, studies });
           closeEditor();
@@ -371,10 +392,12 @@ export function WeekPage() {
   return <section ref={page} className="wv-page wv-v5" data-reduced-motion={reduced}>
     <header className="wv-header wv-desktop-header">
       <div className="wv-heading-line"><span className="wv-eyebrow">Haftam</span>{demo && <span className="wv-demo">DEMO</span>}</div>
-      <h1>{data ? weekRangeLabel(data.weekStart, data.weekEnd) : "Haftam"}</h1>
+      <h1 tabIndex={-1}>{data ? weekRangeLabel(data.weekStart, data.weekEnd) : "Haftam"}</h1>
       {data ? <WeekSummary data={data} actions={actions} controls={controls} /> : controls}
     </header>
     {data && <OriginalMobileHeader data={data} demo={demo} actions={actions} />}
+    {data && createdWeek?.week === data.weekStart && createdWeek.owner === ownerId && createdWeek.profile === data.profileId && <p className="wv-notice" role="status">Gelecek haftanın planı kaydedildi.</p>}
+    {createRequested && nextWeekSelected && Boolean(data?.plans.length) && <p className="wv-notice" role="status">Bu haftanın planı zaten kayıtlı.</p>}
     {data && sameDraft(data, ownerId) && <p className="wv-notice" role="status">Taslak önizlemesi hazır. Kayıtlı haftalık plan değişmedi.</p>}
     {loading && <p role="status">Haftanın kayıtlı görevleri ve çalışma süreleri yükleniyor…</p>}
     {error && <div className="wv-notice" role="alert"><h2>Haftalık veriler yüklenemedi</h2><p>{error === "UNAUTHORIZED" ? "Oturumun sona ermiş. Yeniden giriş yap." : error === "UNSUPPORTED_WEEK" || error === "INVALID_WEEK" ? "Bu hafta görüntülenemiyor. Bu haftaya dönerek tekrar dene." : "Kaydedilmiş çalışmaların korunuyor. Yenile veya mevcut çalışmalarını Bugün’den aç."}</p>{error === "UNAUTHORIZED" ? <Link to="/login">Giriş yap</Link> : <button type="button" onClick={() => updateWeek()}>Bu haftayı aç</button>}<Link to="/">Mevcut çalışmalarını aç</Link></div>}

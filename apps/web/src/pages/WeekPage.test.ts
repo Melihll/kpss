@@ -12,7 +12,7 @@ describe('Week recovery and protected material presentation',()=>{
  it('opens next Monday’s creation flow from a Sunday even for a profile without an initial manual receipt',()=>{
    const data=fixture(), day=data.days[0]!;
    state.value={...state.value,ownerId:'owner',data:{...data,weekStart:data.currentWeek,weekEnd:data.today,profileId:'profile',initialPlanStartDate:null,days:[{...day,date:data.today}]}};
-   expect(render()).toMatch(/href="\/first-plan\?mode=weekly&amp;profileId=profile&amp;weekStart=2026-10-12&amp;intent=next-week"[^>]*>.*?Gelecek Haftayı Oluştur/);
+   expect(render()).toMatch(/href="\/week\?weekStart=2026-10-12&amp;edit=create"[^>]*>.*?Gelecek Haftayı Oluştur/);
  });
  it('offers creation on a blank future week but not on an already saved future week',()=>{
    const data=fixture();

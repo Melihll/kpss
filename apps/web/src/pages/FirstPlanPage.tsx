@@ -1,6 +1,6 @@
 import { WorkflowStepper } from "../components/motion/WorkflowStepper";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { supabase } from "../lib/supabase";
 import { AppApiError, callAppApi } from "../lib/app-api";
@@ -20,11 +20,13 @@ async function bounded<T>(promise: Promise<T>): Promise<T> {
 export function FirstPlanPage() {
   const [params] = useSearchParams();
   const returning = params.get("mode") === "weekly";
-  const nextWeekOnly = returning && params.get("intent") === "next-week";
-  return <ManualPlanEditor key={params.toString()} returning={returning} nextWeekOnly={nextWeekOnly} />;
+  if (returning && params.get("intent") === "next-week") {
+    return <Navigate replace to={`/week?${new URLSearchParams({ weekStart: params.get("weekStart") ?? nextIstanbulWeek(), edit: "create" })}`} />;
+  }
+  return <ManualPlanEditor key={params.toString()} returning={returning} />;
 }
 
-function ManualPlanEditor({ returning, nextWeekOnly }: { returning: boolean; nextWeekOnly: boolean }) {
+function ManualPlanEditor({ returning }: { returning: boolean }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -71,11 +73,6 @@ function ManualPlanEditor({ returning, nextWeekOnly }: { returning: boolean; nex
       const r = await api<InitialReadiness & { topics?: ManualWeekTopic[] }>(`${prefix}/readiness?profileId=${profileId}&weekStartDate=${week}`);
       if (r.contractVersion !== version || r.capabilityVersion !== 1) throw new AppApiError(unavailable, "");
       if (requestRevision !== revision.current) return;
-      if (nextWeekOnly && r.nextWeek !== week) {
-        setReady(null);
-        setMessage("Bu bağlantı önceki bir haftaya ait. Haftam’dan güncel gelecek haftayı aç.");
-        return;
-      }
       setReady(r);
       if (!seeded.current && requestedResourceId && !r.existingPlan) {
         seeded.current = true;
@@ -96,7 +93,7 @@ function ManualPlanEditor({ returning, nextWeekOnly }: { returning: boolean; nex
       }
     } catch (e) { if (requestRevision === revision.current) { setReady(null); setMessage(friendly(e, messages)); } }
     finally { if (requestRevision === revision.current) setLoading(false); }
-  }, [api, profileId, week, prefix, version, unavailable, messages, returning, requestedResourceId, nextWeekOnly]);
+  }, [api, profileId, week, prefix, version, unavailable, messages, returning, requestedResourceId]);
   useEffect(() => { void load(); }, [load]);
 
   function invalidate() { setReview(null); setMessage(null); }
@@ -149,11 +146,11 @@ function ManualPlanEditor({ returning, nextWeekOnly }: { returning: boolean; nex
   })}</ol>;
 
   return <main className="card wide first-plan-page">
-    <header><div><span className="eyebrow">{returning ? "YENİ HAFTA PLANI" : "İLK ÇALIŞMA PLANI"}</span><h1>{ready?.existingPlan ? "Çalışma planın." : nextWeekOnly ? "Gelecek haftayı oluştur" : returning ? "Yeni haftanı planlayalım." : "İlk haftanı planlayalım."}</h1><p>Gününü, kaynağını ve süreni sen seç. Kaydettikten sonra Bugün’den devam et.</p>{returning && <p>Mevcut haftan ve çalışma kayıtların korunur. Tamamlanmamış görevler yeni haftaya otomatik taşınmaz.</p>}</div><Link to={nextWeekOnly ? "/week" : "/"}>{nextWeekOnly ? "Haftam" : "Bugün"}</Link></header>
+    <header><div><span className="eyebrow">{returning ? "YENİ HAFTA PLANI" : "İLK ÇALIŞMA PLANI"}</span><h1>{ready?.existingPlan ? "Çalışma planın." : returning ? "Yeni haftanı planlayalım." : "İlk haftanı planlayalım."}</h1><p>Gününü, kaynağını ve süreni sen seç. Kaydettikten sonra Bugün’den devam et.</p>{returning && <p>Mevcut haftan ve çalışma kayıtların korunur. Tamamlanmamış görevler yeni haftaya otomatik taşınmaz.</p>}</div><Link to="/">Bugün</Link></header>
     <WorkflowStepper labels={["Çalışmalarını seç", "Planını incele", "Sonucu doğrula"]} current={operation || ready?.existingPlan ? 3 : review ? 2 : 1} completed={ready?.existingPlan ? [1, 2, 3] : review?.valid ? [1] : []} label="Plan oluşturma aşamaları" />
     {message && <p className="first-plan-message" role="status">{message}{message === FIRST_PLAN_MESSAGES.UNAUTHORIZED && <a href="/login" target="_blank" rel="noopener"> Oturumu yenile</a>}</p>}
     {loading ? <p role="status">Kayıtlı tercihler ve kullanılabilir zaman yükleniyor…</p> : !ready ? <><button type="button" onClick={() => void load()}>Tekrar yükle</button><Link to="/onboarding">Tercihlerini gözden geçir</Link></> : ready.existingPlan ? <section><h2>Planın kayıtlı.</h2><p>{initialDateLabel(ready.existingPlan.week_start_date)} başlayan hafta. Mevcut çalışmaların korunuyor.</p><ul className="first-plan-blocks">{existingTasks.map(t => <li key={t.id}><div><strong>{t.planned_date && initialDateLabel(t.planned_date)} · {t.estimated_minutes} dk</strong><span>{t.subjects?.name} · {t.resources?.name}</span><span>{WORK_MODE_LABELS[t.work_mode ?? "other"]}</span></div></li>)}</ul><Link className="primary-action" to="/">Bugünü aç</Link><Link className="secondary-action" to={`/week?weekStart=${ready.existingPlan.week_start_date}`}>Haftanı aç</Link></section> : <>
-      {nextWeekOnly ? <p><strong>Planlanan hafta</strong> · {initialDateLabel(week)}</p> : <label>Hangi hafta?<select value={week} disabled={busy || Boolean(operation)} onChange={e => { invalidate(); setWeek(e.target.value); setDate(""); setMessage("Haftayı değiştirdin. Çalışmaların bu sekmede korunuyor; seçtiğin günleri kontrol et."); }}><option value={ready.currentWeek}>Bu hafta · {initialDateLabel(ready.currentWeek)}</option><option value={ready.nextWeek}>Gelecek hafta · {initialDateLabel(ready.nextWeek)}</option></select></label>}
+      <label>Hangi hafta?<select value={week} disabled={busy || Boolean(operation)} onChange={e => { invalidate(); setWeek(e.target.value); setDate(""); setMessage("Haftayı değiştirdin. Çalışmaların bu sekmede korunuyor; seçtiğin günleri kontrol et."); }}><option value={ready.currentWeek}>Bu hafta · {initialDateLabel(ready.currentWeek)}</option><option value={ready.nextWeek}>Gelecek hafta · {initialDateLabel(ready.nextWeek)}</option></select></label>
       {ready.reasons.map((r, i) => <p className="first-plan-warning" role="status" key={`${r}${i}`}>{messages[r] ?? "Bu koşulda plan henüz desteklenmiyor."}</p>)}
       {returning && ready.reasons.includes("INITIAL_PLAN_REQUIRED") && <Link to={`/first-plan?profileId=${profileId}`}>İlk manuel planını oluştur</Link>}
       {ready.subjectsWithoutSources.length > 0 && <p>Henüz uygun kaynağı olmayan dersler: {ready.subjectsWithoutSources.map(s => s.name).join(", ")}. Kaynaklı derslerinle devam edebilirsin.</p>}
