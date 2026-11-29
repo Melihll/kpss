@@ -1,0 +1,34 @@
+.motion-system { min-height: 100dvh; }
+.motion-system--reduced *, .motion-system--reduced *::before, .motion-system--reduced *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+[data-click-spark-layer]::backdrop { background: transparent; pointer-events: none; }
+.application-atmosphere { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; background: #101116; }
+.application-atmosphere .gradient-ascii-container { position: absolute; inset: 0; height: 100%; width: 100%; opacity: .64; }
+.ascii-static { position: absolute; inset: 0; margin: 0; white-space: pre; font: 12px/19px Consolas, monospace; letter-spacing: 2px; color: #83cdff; opacity: .13; mask-image: linear-gradient(transparent 4%, #000 35%, transparent 94%); background: radial-gradient(ellipse at 70% 70%, #83cdff88, #246bfd55 40%, transparent 70%); }
+.atmosphere-veil { position: absolute; inset: 0; background: linear-gradient(180deg,#10111670, #10111614 34%, #10111670 100%), radial-gradient(ellipse at 48% 38%,#10111680,transparent 66%); }
+.product-v43 { position: relative; isolation: isolate; background: #101116; }
+.product-v43 > .route-stage { position: relative; }
+.product-v43:not(.today-v42) > .route-stage { background: #f7f8fbeF; border-radius: 24px; margin-top: 24px; margin-bottom: 36px; }
+.product-v43 .application-nav { height: 86px; background: #1011169c; color: #e9f7ff; border: 0; backdrop-filter: blur(18px); font-family: "Bustle Sans", "Helvena Grotesk", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+.product-v43 .application-nav-inner { max-width: 1480px; grid-template-columns: minmax(130px,1fr) auto minmax(170px,1fr); padding: 0 42px; gap: 22px; }
+.product-v43 .application-brand picture { display: none; }
+.product-v43 .today-brand-wordmark { display: inline; font: 600 29px/1 "Commune", Georgia, serif; letter-spacing: -1px; white-space: nowrap; }
+.product-v43 .today-brand-wordmark i { color: #83cdff; font-style: normal; }
+.product-v43 .today-brand-wordmark small { font-size: .73em; margin-left: 5px; }
+.application-gooey-desktop { display: flex; justify-content: center; min-width: 0; }
+.application-gooey-desktop .gooey-nav { --gn-ink: #e9f7ff; --gn-muted: #bac7d9; --gn-font: 14px; --gn-x: 17px; --gn-y: 12px; --gn-gap: 2px; }
+.product-v43 .application-coach { border: 1px solid #83cdff40; background: #83cdff0a; color: #e9f7ff; min-height: 43px; border-radius: 14px; font-size: 13px; }
+.product-v43 .application-account { height: 43px; width: 43px; background: #273c58; color: #e9f7ff; border-color: #83cdff50; }
+.product-v43 .application-menu-trigger, .product-v43 .application-focus-label, .product-v43 .application-focus-exit { color: #dcecff; }
+.product-v43 .application-nav.is-scrolled { background: #151923ee; }
+.product-v43 .application-coach:hover { background: #83cdff1a; }
+.workflow-stepper { margin: 24px 0; }
+.workflow-stepper .stepper__body { display: none; }
+.workflow-stepper .stepper__header { padding: 0; }
+.workflow-stepper .stepper__track { border: 1px solid #c3cddd; border-radius: 18px; }
+.workflow-stepper .stepper__segment { min-height: 52px; }
+.stepper[data-motion="reduced"] *, .stepper[data-motion="reduced"] *::before { transition: none !important; animation: none !important; }
+@media(max-width:1100px) { .application-gooey-desktop { display: none; } .product-v43 .application-menu-trigger { display: flex; } .product-v43 .application-nav-inner { display: flex; justify-content: space-between; padding: 0 24px; } }
+@media(max-width:600px) { .product-v43 .application-nav { height: 72px; } .product-v43 .application-brand { width: auto; } .product-v43 .application-nav-inner { padding: 0 18px; gap: 12px; } .product-v43 .today-brand-wordmark { font-size: 25px; } .application-atmosphere .gradient-ascii-container { opacity: .46; } .product-v43:not(.today-v42) > .route-stage { margin-top: 12px; border-radius: 18px; } }
+@media(prefers-reduced-motion:reduce) { .motion-system *, .motion-system *::before, .motion-system *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.product-v43 .coach-drawer-backdrop:not(.is-open) { visibility: hidden; }

@@ -1,4 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+/* Original Geist WOFF2 subsets. The SIL OFL notice ships in /fonts/v5/Geist-OFL.txt. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/v5/geist-normal-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/v5/geist-normal-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   font-family: "Geist", Inter, system-ui, sans-serif;
@@ -193,8 +210,8 @@ label{display:flex;flex-direction:column;gap:5px;color:var(--text-secondary);fon
 .week-edit-tools .panel-card{padding:24px 0}.weekly-builder,.saved-week-plan{margin-top:18px}.week-day-shortcuts{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day-shortcut{min-height:58px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer}.day-shortcut strong,.day-shortcut span{display:block}.day-shortcut strong{font-weight:500}.day-shortcut span{color:var(--text-secondary);font-size:.65rem}.plan-block-list{display:grid;gap:8px;margin:16px 0}.plan-block-row{display:grid;grid-template-columns:26px 1fr 1fr 1fr 1.2fr 1.4fr 80px 32px;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--border)}.block-index{align-self:center;color:var(--text-tertiary)}.remove-block{width:32px;height:42px;border:0;background:transparent;color:var(--danger);cursor:pointer}.builder-footer{display:flex;align-items:center;justify-content:flex-end;gap:14px}.builder-total{display:flex;align-items:baseline;gap:5px}.builder-total span,.builder-total small{color:var(--text-secondary);font-size:.7rem}.builder-total strong{font-weight:500}.week-day-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.day-plan-card{padding:13px;border:1px solid var(--border);border-radius:9px}.day-plan-head{display:flex;justify-content:space-between}.day-plan-head strong{font-weight:500}.day-plan-head span{color:var(--text-secondary);font-size:.67rem}.day-plan-task{padding:9px 0;border-top:1px solid var(--border)}.day-plan-task strong,.day-plan-task span{display:block}.day-plan-task strong{font-size:.76rem;font-weight:500}.day-plan-task span,.day-plan-task em{color:var(--text-secondary);font-size:.65rem;font-style:normal}.recommendation{display:flex;align-items:center;gap:16px;margin-top:20px;padding:18px;border-left:2px solid var(--primary);background:var(--primary-soft)}.recommendation-copy{flex:1}.recommendation-copy h3{margin:3px 0;font-weight:500}.recommendation-copy p{margin:0;color:var(--text-secondary);font-size:.76rem}.target-orbit{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--primary)}
 
 /* Auth and onboarding */
-.auth-brand-inline img { display: block; height: 82px; width: auto; max-width: 100%; aspect-ratio: 728 / 304; }
-.profile-required-brand { display: block; width: 40px; height: auto; aspect-ratio: 289 / 304; }
+.auth-brand-inline img { display: block; width: 224px; max-width: 100%; height: auto; }
+.profile-required-brand { display: block; width: 48px; height: auto; }
 .auth-shell{min-height:100vh;display:grid;place-items:center;padding:28px}.auth-card{width:min(420px,100%);padding:34px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.94);box-shadow:var(--shadow)}.auth-brand-inline{display:flex;align-items:center;gap:11px;margin-bottom:32px}.auth-brand-inline strong{font-weight:600}.auth-card h1{margin:0 0 26px;font-size:1.8rem;font-weight:500;letter-spacing:-.035em}.auth-card form{display:grid;gap:15px}.auth-submit{width:100%;margin-top:3px}.auth-switch{margin:22px 0 0;text-align:center;color:var(--text-secondary);font-size:.8rem}.auth-switch a{color:var(--primary);font-weight:500}
 .onboarding-card{width:min(980px,calc(100% - 36px));min-height:calc(100vh - 48px);margin:24px auto;padding:34px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.9)}.onboarding-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--border)}.onboarding-toolbar h1{margin:2px 0;font-size:2rem;font-weight:500}.onboarding-toolbar p{margin:0;color:var(--text-secondary)}.onboarding-toolbar>a{min-height:44px;display:flex;align-items:center;color:var(--primary)}.steps{display:grid;grid-template-columns:repeat(5,1fr);margin:24px 0 32px;border-bottom:1px solid var(--border)}.steps button{min-height:50px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-secondary);cursor:pointer}.steps button.active{border-color:var(--primary);color:var(--primary)}.onboarding-card>section>h2{font-size:1.4rem;font-weight:500}.onboarding-card>section>form:not(.form-grid){display:grid;gap:14px;max-width:600px}.onboarding-card button:not(.steps button){min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer}.onboarding-card form>button,.onboarding-card section>button{background:var(--primary)!important;color:#fff;border-color:var(--primary)!important}.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}.check-row{flex-direction:row;align-items:center;min-height:50px;padding:9px 12px;border:1px solid var(--border);border-radius:8px}.check-row input{width:auto;min-height:0}.inline-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr auto;gap:9px;margin:9px 0}.actions{display:flex;align-items:center;gap:16px;margin:16px 0}.resource-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.resource-tools form{padding:14px;border:1px solid var(--border);border-radius:10px}.resource-tools h3{margin-top:0;font-weight:500}.onboarding-card dl{display:grid;grid-template-columns:1fr 1fr;max-width:600px}.onboarding-card dt,.onboarding-card dd{margin:0;padding:11px;border-bottom:1px solid var(--border)}.onboarding-card dt{color:var(--text-secondary)}.notice,.success-note{padding:10px 12px;background:var(--success-soft);color:var(--success)}
 

@@ -1,0 +1,86 @@
+@import "./today-fonts.css";
+/* Two licensed Today families. Protected navbar/Orbit and Focus retain their typography. */
+.today-v5 .today-page :is(.today-page-header,.production-workspace,.today-remaining,.today-secondary-summary,.first-plan-links,.today-motion-toggle) {
+ --sans:"KPSS Sora","Segoe UI",system-ui,sans-serif;
+ --serif:"KPSS Fraunces","Palatino Linotype",Georgia,serif;
+ --type-meta:13px;--type-body:15px;--type-value:26px;
+ font-family:var(--sans);font-synthesis:none;
+}
+.today-v5 .today-page .today-page-header { gap:28px;margin-block:12px 4px; }
+.today-v5 .today-page .today-page-header>div:first-child { flex:1;min-width:0; }
+.today-v5 .today-page .today-page-header h1 { font:500 clamp(38px,3.8vw,56px)/1.14 var(--serif);letter-spacing:-1.5px;overflow-wrap:anywhere;margin-bottom:12px; }
+.today-v5 .today-page .today-subtitle { font-size:14px;line-height:1.65;color:#506b81; }
+.today-v5 .today-page .today-header-side { display:grid;justify-items:end;gap:10px;max-width:420px;min-width:240px; }
+.today-v5 .today-page .v5-date em { animation-duration:3.8s;animation-iteration-count:1;animation-direction:normal;animation-fill-mode:forwards; }
+.today-v5 .today-page .v5-date { font:500 29px/1.25 var(--serif);letter-spacing:-.5px; }
+.today-v5 .today-page .exam-countdown { display:flex;flex-direction:column;align-items:flex-end;color:#225b83;min-width:0;min-height:114px;justify-content:flex-end; }
+.today-v5 .today-page .exam-count-number { display:inline-block;font:800 84px/1.06 "KPSS Sora","Segoe UI",sans-serif;letter-spacing:-4px;font-variant-numeric:tabular-nums;text-align:right;margin-top:0;color:inherit; }
+.today-v5 .today-page .exam-count-label { font:500 13px/1.6 "KPSS Sora","Segoe UI",sans-serif;color:#526f86;margin-top:4px; }
+.today-v5 .today-page .exam-countdown[data-long="true"] .exam-count-number { font-size:56px;letter-spacing:-2px; }
+.today-v5 .today-page .exam-countdown.is-unknown { max-width:210px;font:500 13px/1.6 "KPSS Sora","Segoe UI",sans-serif;color:#526f86; }
+.today-v5 .today-page .exam-countdown.is-unknown strong { font-size:44px;font-weight:650;line-height:1.2; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details)>.focus-state { padding:24px 28px;gap:18px; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details { gap:12px;margin:0; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details>div { display:block; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details dt { color:#c7deef;font:500 14px/1.5 var(--sans);margin-bottom:3px; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details dd { font:600 25px/1.3 var(--sans);letter-spacing:-.5px; }
+.today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details h2 { font:550 48px/1.08 var(--serif);letter-spacing:-1.2px;margin:0; }
+.today-v5 .today-page .production-workspace .focus-action { font:700 19px/1.4 var(--sans);min-height:64px; }
+.today-v5 .today-page .today-study-details { gap:20px;padding:26px 24px; }
+.today-v5 .today-page .today-study-details h3 { font:600 15px/1.5 var(--sans);margin-bottom:8px; }
+.today-v5 .today-page .today-study-details .study-topic-list { font-size:16px;line-height:1.5;font-weight:500; }
+.today-v5 .today-page .today-study-details .study-progress-heading { font-size:13px;line-height:1.5; }
+.today-v5 .today-page .today-study-details .study-progress-heading strong { font-size:25px;letter-spacing:-.6px; }
+.today-v5 .today-page .today-study-details .study-progress-list p,.today-v5 .today-page .today-study-details .study-detail-note { font-size:13px;line-height:1.55; }
+.today-v5 .today-page .today-study-details .study-estimate-date { font-size:17px;line-height:1.5; }
+.today-v5 .today-page .today-study-details .study-detail-empty { font-size:14px;line-height:1.55; }
+.today-v5 .today-page .section-bar h2 { font:500 29px/1.25 var(--serif);letter-spacing:-.6px; }
+.today-v5 .today-page .today-task-columns { font-size:12px;letter-spacing:.02em;color:#526e82; }
+.today-v5 .today-page .task-title-cell strong { font-size:15px;font-weight:650; }
+.today-v5 .today-page .task-title-cell>span { font-size:13px;color:#526d81;line-height:1.45; }
+.today-v5 .today-page .task-resource-cell { font-size:14px;line-height:1.5; }
+.today-v5 .today-page .task-resource-cell a { color:#395f79; }
+.today-v5 .today-page .task-target { font-size:15px; }
+.today-v5 .today-page .task-state { font-size:12px;color:#526e82; }
+.today-v5 .today-page .today-task-columns,.today-v5 .today-page .today-task-surface .today-task-row { grid-template-columns:38px minmax(130px,1fr) minmax(160px,1.35fr) 64px 104px 206px; }
+.today-v5 .today-page .today-task-surface .task-row-actions button,.today-v5 .today-page .today-task-surface .task-row-actions a { font:600 12px/1.4 var(--sans); }
+.today-v5 .today-page .today-task-surface .task-start-action { min-width:94px;width:94px;white-space:nowrap;background:#e0f1fc;border-color:#a6cce5;color:#185c8a; }
+.today-v5 .today-page .today-task-surface .task-start-action:hover:not(:disabled) { background:#cce7fa;border-color:#78b4dc; }
+.today-v5 .today-page .task-row-actions :is(button,a):focus-visible { outline:2px solid #287bb6;outline-offset:3px; }
+.today-v5 .today-page .today-order-note { font-size:12px;line-height:1.6;color:#577388; }
+@media(min-width:801px) and (max-width:1100px) {
+ .today-v5 .today-page .today-task-columns,.today-v5 .today-page .today-task-surface .today-task-row { grid-template-columns:28px minmax(100px,1fr) minmax(120px,1.2fr) 48px 84px 206px;gap:10px;padding-inline:14px; }
+}
+@media(max-width:800px) {
+ .today-v5 .today-page .today-task-surface .today-task-row { grid-template-columns:20px minmax(0,1fr) 92px;gap:4px 6px;padding:10px; }
+ .today-v5 .today-page .today-task-surface .task-row-actions .task-start-action { min-width:0;width:92px;padding-inline:4px; }
+ .today-v5 .today-page .task-resource-cell { font-size:13px;line-height:1.45; }
+ .today-v5 .today-page .task-target { font-size:12px; }
+ .today-v5 .today-page .task-row-facts { gap:4px 8px; }
+}
+@media(max-width:600px) {
+ .today-v5 .today-page .today-page-header { gap:18px; }
+ .today-v5 .today-page .today-page-header h1 { font-size:38px;letter-spacing:-1px; }
+ .today-v5 .today-page .today-header-side { width:100%;min-width:0;max-width:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px; }
+ .today-v5 .today-page .v5-date { font-size:24px;line-height:1.3;text-align:left;overflow-wrap:anywhere;justify-self:start; }
+ .today-v5 .today-page .exam-countdown { min-height:88px; }
+ .today-v5 .today-page .exam-count-number { font-size:60px;letter-spacing:-3px; }
+ .today-v5 .today-page .exam-count-label { font-size:12px; }
+ .today-v5 .today-page .exam-countdown[data-long="true"] .exam-count-number { font-size:32px;letter-spacing:-1px; }
+ .today-v5 .today-page .exam-countdown.is-unknown { max-width:130px;font-size:11px;text-align:right; }
+ .today-v5 .today-page .production-workspace:has(>.today-study-details)>.focus-state { padding:18px 20px;gap:14px; }
+ .today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details { gap:8px; }
+ .today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details dt { font-size:12px;line-height:1.4;margin-bottom:2px; }
+ .today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details h2 { font-size:36px; }
+ .today-v5 .today-page .production-workspace:has(>.today-study-details) .v5-feature-details dd { font-size:22px;line-height:1.3; }
+ .today-v5 .today-page .production-workspace .focus-action { width:100%;min-width:0;font-size:18px; }
+ .today-v5 .today-page .today-study-details { padding:18px 20px;gap:14px; }
+ .today-v5 .today-page .today-study-details h3 { font-size:14px;margin-bottom:5px; }
+ .today-v5 .today-page .today-study-details .study-topic-list { font-size:15px;line-height:1.45; }
+ .today-v5 .today-page .today-study-details .study-progress-heading { font-size:12px; }
+ .today-v5 .today-page .today-study-details .study-progress-heading strong { font-size:22px; }
+ .today-v5 .today-page .section-bar h2 { font-size:25px;min-width:0; }
+}
+@media(max-width:360px) { .today-v5 .today-page .exam-countdown { min-height:80px; } .today-v5 .today-page .exam-count-number { font-size:52px; } .today-v5 .today-page .v5-date { font-size:22px; } }
+@media(prefers-reduced-motion:reduce) { .today-v5 .today-page .v5-date em { animation:none;background:none;color:#2c80ae; } }
+.today-motion-off .today-page .v5-date em { animation:none;background:none;color:#2c80ae; }

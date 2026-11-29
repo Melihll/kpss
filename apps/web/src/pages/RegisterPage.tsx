@@ -29,7 +29,7 @@ export function RegisterPage() {
 
   return <main className="auth-shell">
     <section className="auth-card">
-      <div className="auth-brand-inline"><img src="/brand/kpss-kocu-logo.svg" width={728} height={304} alt="KPSS Koçu" /></div>
+      <div className="auth-brand-inline"><img src="/brand/kpss-kocum-logo.webp" width={768} height={178} alt="KPSS Koçum" /></div>
       <h1>Hesap oluştur.</h1>
       <form onSubmit={handleSubmit}>
         <label>Görünen ad<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required minLength={2} maxLength={80} placeholder="Adın" /></label>

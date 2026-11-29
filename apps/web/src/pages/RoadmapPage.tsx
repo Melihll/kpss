@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Icon } from "../components/Icon";
 import { useRoadmap } from "../hooks/useRoadmap";
+import { PlanSetupNotice } from "../components/PlanSetupNotice";
+import { RoadmapMonthPlan } from "../components/RoadmapMonthPlan";
 import { compactMinutesLabel, dateLabel, type RoadmapMilestone } from "../lib/roadmap";
+import "./roadmap-month-plan.css";
 
 const milestoneType = (type: string) => type === "academic_gap" ? "Akademik ara" : type === "new_resource" ? "Yeni kaynak zamanı" : type === "exam" ? "Sınav" : "Kaynak notu";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,7 +50,6 @@ export function RoadmapPage() {
   const [displayedMonth, setDisplayedMonth] = useState("");
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [changingMonth, setChangingMonth] = useState(false);
-  const [showAllResources, setShowAllResources] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const monthButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const transitionTimer = useRef<number | null>(null);
@@ -95,9 +97,6 @@ export function RoadmapPage() {
   }, [data]);
   const milestones = month ? milestonesByMonth.get(month.month) ?? [] : [];
   const periods = (data?.periods ?? []).filter((item) => month && item.startDate.slice(0, 7) <= month.month && item.endDate.slice(0, 7) >= month.month);
-  const activeResources = (data?.subjectForecasts ?? []).flatMap((subject) => subject.resources
-    .filter((resource) => month && resource.forecastStartDate && resource.forecastFinishDate && resource.forecastStartDate.slice(0, 7) <= month.month && resource.forecastFinishDate.slice(0, 7) >= month.month)
-    .map((resource) => ({ ...resource, subjectName: subject.subjectName, newSourceDate: subject.newSourceDate })));
   const targetExamDate = data?.strategy?.targetExamDate;
   const animatedDays = useAnimatedNumber(data?.strategy?.daysToExam ?? 0);
 
@@ -106,7 +105,6 @@ export function RoadmapPage() {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     setDirection(nextMonth > displayedMonth ? "forward" : "backward");
     setSelectedMonth(nextMonth);
-    setShowAllResources(false);
     if (reducedMotion()) {
       setDisplayedMonth(nextMonth);
       setChangingMonth(false);
@@ -141,6 +139,7 @@ export function RoadmapPage() {
       <div className="exam-countdown"><strong>{data?.strategy ? animatedDays : "—"}</strong><span>gün kaldı</span></div>
     </header>
     {error && <div className="inline-state error" role="alert"><span>Yol haritası yüklenemedi.</span><button type="button" onClick={() => void retry()}>Tekrar Dene</button></div>}
+    {!loading && <PlanSetupNotice roadmap={data} />}
     {loading ? <div className="roadmap-page-skeleton page-skeleton"><span /><div /><div /></div> : month ? <>
       <div className="exam-timeline-shell">
         <button type="button" className="timeline-scroll-button previous" aria-label="Önceki dönem" onClick={() => scrollTimeline(-336)}><Icon name="arrow" /></button>
@@ -189,15 +188,7 @@ export function RoadmapPage() {
         <p className="month-focus">{month.focus}</p>
         {periods.length > 0 && <div className="academic-period"><Icon name="calendar" /><div><span>{periods[0]!.name}</span><strong>{contextualDateLabel(periods[0]!.startDate)} — {contextualDateLabel(periods[0]!.endDate)}</strong><small>Bu dönemde KPSS çalışma yükü azaltıldı.</small></div><div><small>Normal ay</small><strong>{compactMinutesLabel(data?.strategy?.monthlyTargetMinutes ?? 0)}</strong><small>Bu ay</small><strong>{compactMinutesLabel(month.plannedMinutes)}</strong></div></div>}
 
-        {activeResources.length > 0 && <div className="section-bar"><h3>Bu ayın kaynakları</h3><span>{activeResources.length} kaynak</span></div>}
-        {activeResources.length ? <div className="month-resource-status" aria-label="Çalışma süresi hedefleri; sayfa veya video ilerlemesi değildir">{(showAllResources ? activeResources : activeResources.slice(0, 6)).map((resource, index) => <article style={{ animationDelay: `${Math.min(index, 5) * 25}ms` }} key={resource.resourceId}>
-          <div className="month-resource-copy"><span>{resource.subjectName}</span><strong>{resource.resourceName}</strong></div>
-          <div className={`month-resource-progress ${resource.progressPercent > 0 ? "has-progress" : "zero-progress"}`}>
-            {resource.progressPercent > 0 ? <><div><i style={{ width: `${resource.progressPercent}%` }} /></div><span>Süre hedefi %{resource.progressPercent}</span></> : <span>Henüz başlanmadı</span>}
-          </div>
-          <div className="month-resource-finish"><span>Tahmini çalışma bitişi</span><strong>{resource.completed ? "Süre hedefi karşılandı" : resource.forecastFinishDate ? contextualDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong></div>
-        </article>)}</div> : <div className="plain-empty roadmap-resource-empty">Bu ay aktif kaynak tahmini yok.</div>}
-        {activeResources.length > 6 && <button className="secondary-action" type="button" aria-expanded={showAllResources} onClick={() => setShowAllResources((value) => !value)}>{showAllResources ? "Daha az göster" : "Tüm kaynakları göster"}</button>}
+        {data && <RoadmapMonthPlan month={month} roadmap={data} />}
 
         {milestones.length ? <div className="compact-milestones">{milestones.map((item) => <article className={item.type} key={`${item.type}-${item.date}-${item.title}`}><i /><div><span>{milestoneType(item.type)} · {eventDate(item)}</span><strong>{item.title}</strong>{item.subjectName && <small>{item.subjectName}</small>}</div></article>)}</div> : <div className="plain-empty">Bu ay için kaynak kilometre taşı yok.</div>}
       </section>

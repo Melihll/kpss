@@ -12,6 +12,7 @@ export const DISPLAYABLE_RESOURCE_TYPES = [
 export interface DiscoveredResource {
   resourceId: string;
   subjectId: string;
+  subjectName?: string;
   resourceName: string;
   publisher: string | null;
   resourceType: string;
@@ -28,10 +29,24 @@ export function mergeDiscoveredResources(
     resource.status === "active" && displayableTypes.has(resource.resourceType)
   );
 
-  return subjectForecasts.map((subject) => {
-    const existingIds = new Set(subject.resources.map((resource) => resource.resourceId));
-    const additions = activeResources
-      .filter((resource) => resource.subjectId === subject.subjectId && !existingIds.has(resource.resourceId))
+  const subjects = new Map(subjectForecasts.map(subject => [subject.subjectId, subject]));
+  for (const resource of activeResources) {
+    if (!subjects.has(resource.subjectId) && resource.subjectName) {
+      subjects.set(resource.subjectId, {
+        subjectId: resource.subjectId, subjectName: resource.subjectName, weeklyMinutes: 0,
+        totalPlannedMinutes: 0, totalActualMinutes: 0, newSourceDate: null, resources: [],
+      });
+    }
+  }
+  return [...subjects.values()].map((subject) => {
+    const byId = new Map(activeResources.filter(resource => resource.subjectId === subject.subjectId).map(resource => [resource.resourceId, resource]));
+    if (!byId.size) return subject;
+    const resources = subject.resources.map(item => {
+      const current = byId.get(item.resourceId);
+      byId.delete(item.resourceId);
+      return current ? { ...item, resourceName: current.resourceName, publisher: current.publisher } : item;
+    });
+    const additions = [...byId.values()]
       .map((resource) => ({
         resourceId: resource.resourceId,
         resourceName: resource.resourceName,
@@ -46,8 +61,6 @@ export function mergeDiscoveredResources(
         resourceType: resource.resourceType,
       }));
 
-    return additions.length
-      ? { ...subject, resources: [...subject.resources, ...additions] }
-      : subject;
+    return { ...subject, resources: [...resources, ...additions] };
   });
 }

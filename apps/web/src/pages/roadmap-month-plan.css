@@ -1,0 +1,67 @@
+.product-v5:has(.roadmap-page) { background: #f7f7f5; }
+.product-v5:has(.roadmap-page) .application-atmosphere { display: none; }
+.product-shell.product-v5 > .route-stage:has(.roadmap-page) {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding: 34px 28px 56px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.product-v5 .roadmap-page {
+  --primary: #4f46e5;
+  --text: #111113;
+  --text-secondary: #65656d;
+  --border: #dededc;
+  max-width: 1264px;
+  color: var(--text);
+  font-family: Geist, "KPSS Preview Geist", Inter, system-ui, sans-serif;
+  font-size: 15px;
+}
+.rm-month-plan { display: grid; gap: 22px; min-width: 0; margin-top: 20px; }
+.rm-month-plan :is(h3, h4, p, ul, dl, dd) { margin: 0; }
+.rm-month-plan ul { padding: 0; list-style: none; }
+.rm-month-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rm-metric, .rm-topic-card, .rm-resource { min-width: 0; border: 1px solid #e1e5ed; border-radius: 14px; background: #fff; }
+.rm-metric { display: grid; align-content: start; gap: 10px; padding: 16px 18px; }
+.rm-metric.is-primary { background: #eef3fd; border-color: #d8e3f7; }
+.rm-metric > header { display: flex; align-items: center; gap: 8px; color: #233d64; }
+.rm-metric > header svg { flex: none; color: #4566a0; }
+.rm-metric h3 { font-size: .875rem; font-weight: 650; }
+.rm-metric > strong { color: #182c48; font-size: clamp(1.3rem, 2.8vw, 1.85rem); font-weight: 650; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.rm-month-plan p, .rm-resources > header p, .rm-topic-card header p { color: #526176; font-size: .8125rem; line-height: 1.48; }
+.rm-topic-card { display: grid; gap: 10px; padding: 15px 18px; }
+.rm-topic-card > header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; }
+.rm-month-plan :is(.rm-topic-card, .rm-resources) h3 { font-size: 1rem; font-weight: 650; }
+.rm-month-plan :is(.rm-topic-card, .rm-resources) header p { margin-top: 4px; }
+.rm-topic-card header a { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; color: #344b87; font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.rm-topic-card header a:hover { text-decoration: underline; }
+.rm-topics > li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid #e9ebf0; }
+.rm-topics :is(div, strong) { min-width: 0; overflow-wrap: anywhere; }
+.rm-topics li span { display: block; color: #526176; font-size: .75rem; margin-bottom: 2px; }
+.rm-topics li strong { color: #182c48; font-size: .9rem; font-weight: 650; }
+.rm-topics time { color: #2e4f7d; white-space: nowrap; font-size: .8rem; }
+.rm-topic-deadline { flex: none; max-width: 45%; text-align: end; }
+.rm-topic-deadline span { margin: 3px 0 0; }
+.rm-resources { display: grid; gap: 10px; }
+.rm-resource-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rm-resource { display: grid; align-content: start; gap: 8px; padding: 14px; }
+.rm-resource > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; font-size: .75rem; color: #55667e; }
+.rm-resource > h4 { color: #182c48; font-size: 1rem; overflow-wrap: anywhere; }
+.rm-status { padding: 3px 7px; border-radius: 999px; color: #465871; background: #eef1f6; font-weight: 550; }
+.rm-status.is-due { color: #285c48; background: #e5f3ea; }
+.rm-resource dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; padding-top: 8px; border-top: 1px solid #e9ebf0; }
+.rm-resource dt { color: #526176; font-size: .75rem; overflow-wrap: anywhere; }
+.rm-resource dd { color: #253957; font-size: .8125rem; font-weight: 650; margin-top: 3px; }
+.rm-note { padding: 8px 0; }
+.rm-month-plan .secondary-action { justify-self: start; }
+
+@media (max-width: 760px) {
+  .product-shell.product-v5 > .route-stage:has(.roadmap-page) { padding: 24px 16px 40px; }
+  .rm-month-plan { gap: 16px; }
+  .rm-month-overview, .rm-resource-grid { grid-template-columns: minmax(0, 1fr); }
+  .rm-metric { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 12px; }
+  .rm-metric > p { grid-column: 1 / -1; }
+  .rm-topic-card { padding: 12px; }
+  .rm-resource { padding: 12px; }
+}

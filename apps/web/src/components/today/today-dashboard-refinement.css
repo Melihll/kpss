@@ -1,0 +1,38 @@
+/* User-reviewed Today visual prototype; other routes and protected effects stay unchanged. */
+.product-shell.product-v5.today-v5 .hybrid-dashboard .today-orbit-card{min-height:380px;}
+.product-shell.product-v5.today-v5.v5-frosted-preview:is(.v5-theme-warm,.v5-theme-cool) .today-task-surface .today-task-row.is-complete{background:#DDEDDD;box-shadow:inset 3px 0 #8DBA93;}
+.product-shell.product-v5.today-v5.v5-frosted-preview:is(.v5-theme-warm,.v5-theme-cool) .today-task-surface .today-task-row.is-complete:is(:hover,:focus-within){background:#D3E7D4;}
+.product-shell.product-v5.today-v5 .application-nav .coach-rainbow-cta{width:155px;min-height:44px;padding:6px 14px;gap:9px;font-size:13.5px;}
+.product-shell.product-v5.today-v5 .application-nav .coach-cta-mascot{width:29px;height:29px;}
+.product-shell.product-v5.today-v5 .application-nav .coach-cta-mascot img{width:52px;height:52px;}
+@media(max-width:600px){.product-shell.product-v5.today-v5 .application-nav .coach-rainbow-cta{width:151px;}.product-shell.product-v5.today-v5 .hybrid-dashboard .today-orbit-card{min-height:0;}}
+.product-shell.product-v5.today-v5 .application-nav-inner{max-width:none;padding-inline:36px 24px;grid-template-columns:250px minmax(0,1fr) 250px;}
+.product-shell.product-v5.today-v5 .application-nav-actions{gap:14px;min-width:0;}
+.product-shell.product-v5.today-v5 .application-nav-actions>.coach-cta-slot{padding:0;width:auto;flex:none;}
+.product-shell.product-v5.today-v5 .application-account{display:block;width:48px;height:48px;flex:none;font-size:15px;}
+.product-shell.product-v5.today-v5 .today-page .today-page-header:not(:has(>.coach-cta-slot)){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome date";column-gap:24px;}
+.product-shell.product-v5.today-v5.v5-type-geist .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .v5-feature-details h2{color:#20272B;}
+.product-shell.product-v5.today-v5.v5-type-geist .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .v5-feature-details>div:nth-child(2) dd{font-size:20px;line-height:1.45;font-weight:500;letter-spacing:-.3px;}
+.product-shell.product-v5.today-v5 .hybrid-week-card{background:linear-gradient(120deg,#F1F5EF,#F6F8F3);}
+.product-shell.product-v5.today-v5 .hybrid-week-total>strong{color:#2A6344;}
+.product-shell.product-v5.today-v5 .book-location-rail--partitioned{height:10px;background:none;}
+.book-location-rail--partitioned .partition-bar-segment{transition:flex-grow .85s cubic-bezier(.2,.65,.25,1);}
+.book-location-rail--partitioned[data-motion="reduced"] .partition-bar-segment{transition:none;}
+@media(max-width:1000px){
+ .product-shell.product-v5.today-v5 .application-nav-inner{padding-inline:20px 16px;gap:12px;}
+}
+@media(max-width:600px){
+ .product-shell.product-v5.today-v5 .application-nav{height:112px;}
+ .product-shell.product-v5.today-v5 .application-nav-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:52px 56px;gap:0 12px;padding-inline:18px 12px;}
+ .product-shell.product-v5.today-v5 .application-brand{grid-column:1;grid-row:1;width:auto;justify-content:flex-start;}
+ .product-shell.product-v5.today-v5 .application-nav-actions{display:contents;}
+ .product-shell.product-v5.today-v5 .application-account{grid-column:2;grid-row:2;width:44px;height:44px;justify-self:end;}
+ .product-shell.product-v5.today-v5 .application-nav-actions>.coach-cta-slot{grid-column:1;grid-row:2;justify-self:end;}
+ .product-shell.product-v5.today-v5 .application-menu-trigger{grid-column:2;grid-row:1;justify-self:end;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header:not(:has(>.coach-cta-slot)){grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"welcome date" "streak streak";gap:4px 12px;}
+ .product-shell.product-v5.today-v5 .today-page-header>div:first-child:has(.study-streak-inline),.product-shell.product-v5.today-v5 .today-page-header .today-welcome-line:has(.study-streak-inline){display:contents;}
+ .product-shell.product-v5.today-v5 .today-welcome-line h1{grid-area:welcome;align-self:start;}
+ .product-shell.product-v5.today-v5 .weekly-study-streak:has(.study-streak-inline){grid-area:streak;justify-self:start;}
+}
+@media(max-width:360px){.product-shell.product-v5.today-v5 .today-page .today-page-header:not(:has(>.coach-cta-slot)){grid-template-columns:minmax(0,1fr) 88px;}}
+@media(prefers-reduced-motion:reduce){.book-location-rail--partitioned .partition-bar-segment{transition:none;}}

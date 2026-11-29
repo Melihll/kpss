@@ -1,0 +1,189 @@
+/* Focus keeps its controls, material DOM and session owner; only surfaces/readout change. */
+.v5-focus-atmosphere { position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 10% 10%,#1f51ff44,transparent 60%),radial-gradient(ellipse at 90% 80%,#00e5ff20,transparent 55%),#050b19; }
+.v5-focus-atmosphere i { position:absolute;inset:-35%;transform:rotate(-30deg);border-radius:48%;background:linear-gradient(105deg,transparent 28%,#1f51ff35 39%,#00e5ff40 41%,#eafdff35 41.3%,transparent 45%); }
+.v5-focus-atmosphere i+ i { transform:rotate(30deg) translateY(25%);opacity:.5; }
+.v5-status-badge { display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border:1px solid #b4d4e7;border-radius:99px;font:600 12px/1.4 "KPSS Sora",sans-serif;background:#e3f3fd;color:#245f89;animation:v5-status-reveal .22s ease-out both; }
+.v5-status-badge i { display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-style:normal;background:#2986bb;color:white; }
+.v5-status-badge.is-saving i { border:2px solid #2986bb;border-top-color:transparent;background:transparent;animation:v5-status-spin .8s linear infinite; }
+.v5-status-badge.is-saved { background:#e2f6ed;border-color:#9bd2b8;color:#21674a; }
+.v5-status-badge.is-saved i { background:#287e5a; }
+.v5-status-badge.is-error { background:#fff0eb;border-color:#e7b1a4;color:#943a27; }
+.v5-status-badge.is-error i { background:#b14a32; }
+@keyframes v5-status-spin { to { transform:rotate(360deg); } }
+@keyframes v5-status-reveal { from { opacity:0;transform:translateY(4px) scale(.97); } to { opacity:1;transform:none; } }
+/* Video Player Pro cinema/glass presentation only. Native YouTube iframe,
+   seek/resume/checkpoint controls are intentionally retained. */
+.study-focus-page .youtube-player-stage { overflow:hidden;border-radius:18px;border:1px solid #47718d;background:#061626; }
+.study-focus-page .youtube-current-video { border:1px solid #bfd6e4;border-radius:16px;background:#edf7fdd9;padding:16px; }
+.study-focus-page .youtube-current-progress { color:#245b7b; }
+.study-focus-page .youtube-series-controls button { min-height:44px;border-radius:12px; }
+.study-focus-page .youtube-video-list>button { border-radius:12px;transition:background-color .15s; }
+.motion-system--reduced .v5-status-badge,.motion-system--reduced .v5-status-badge i { animation:none!important;transition:none!important; }
+@media(prefers-reduced-motion:reduce) { .v5-status-badge,.v5-status-badge i { animation:none!important;transition:none!important; } }
+
+/* Today-only empty shader scrim must not shade Focus controls/materials. */
+.product-v5 .study-focus-page .v5-glass-layer { display:none; }
+
+/* Focus workspace. Session state, player and checkpoint controls remain shared. */
+.product-v5:has(.is-focus-route) {
+  --focus-font: "KPSS Preview Geist", Geist, Inter, system-ui, sans-serif;
+  --timer-surface: #182943;
+  --timer-glow: #5e98e831;
+  --timer-text: #f7faff;
+  --timer-muted: #c0d1ec;
+  --timer-line: #b3cced38;
+  --timer-track: #496180;
+  --timer-from: #84c4ff;
+  --timer-to: #8a96fa;
+  --timer-dot: #70d9bf;
+  --timer-action: #2869dd;
+  --timer-action-text: #fff;
+  --timer-action-line: #7aafff;
+  background-color: var(--timer-surface);
+  background-image: radial-gradient(ellipse 72% 32rem at 50% 15rem, var(--timer-glow), transparent 100%);
+  transition: background-color 380ms ease;
+}
+.product-v5:has(.is-focus-route .production-workspace.is-paused) {
+  --timer-surface: #493613;
+  --timer-glow: #d18d2745;
+  --timer-muted: #f5dcb2;
+  --timer-line: #ffe0a542;
+  --timer-track: #87663b;
+  --timer-from: #ffe0a2;
+  --timer-to: #eaa146;
+  --timer-dot: #f2bc61;
+  --timer-action: #efb451;
+  --timer-action-text: #39261c;
+  --timer-action-line: #ffdc95;
+}
+.product-shell.product-v5 .is-focus-route {
+  --focus-gutter: max(clamp(16px, 3vw, 36px), calc((100% - 1200px) / 2));
+  width: 100%; min-height: 100dvh; margin: 0;
+  padding: env(safe-area-inset-top, 0px) 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  background: transparent; border: 0; border-radius: 0; color: var(--timer-text); font-family: var(--focus-font);
+}
+.study-focus-page.page-frame { max-width: none; }
+.study-focus-page > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.study-focus-page > .inline-state { margin: 12px var(--focus-gutter) 0; }
+.study-focus-page .v5-workspace-shell { border-radius: 0; overflow: visible; }
+.product-v5 .study-focus-page .production-workspace {
+  --text: var(--timer-text); --text-secondary: var(--timer-muted); --border: var(--timer-line);
+  min-height: 0; background: transparent; border: 0; border-radius: 0;
+  box-shadow: none; overflow: visible; backdrop-filter: none;
+  animation: none; transition: none; transform: none;
+}
+.study-focus-page .production-workspace::before { content: none; }
+.product-v5 .study-focus-page .production-workspace .focus-main h2 {
+  color: var(--timer-text); font: 600 clamp(22px, 2.7vw, 31px)/1.16 var(--focus-font);
+  letter-spacing: -.035em; overflow-wrap: anywhere;
+}
+.study-focus-page .production-workspace .focus-state { min-height: 0; padding: 16px var(--focus-gutter); gap: 9px; }
+.study-focus-page .production-workspace .focus-main { align-self: stretch; }
+.study-focus-page .focus-main > span { color: var(--timer-muted); font-size: 13px; }
+.study-focus-page .is-running .workspace-card-top { display: none; }
+.study-focus-page .production-workspace.is-running > .focus-state {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title status" "material material" "timer timer" "actions actions";
+  align-items: start; gap: 12px; margin: 0;
+  padding: clamp(24px, 4vw, 48px) var(--focus-gutter) 24px;
+  color: var(--timer-text);
+}
+.study-focus-page .is-running > .focus-state .focus-main { grid-area: title; min-width: 0; margin: 0; }
+.study-focus-page .is-running > .focus-state .focus-status {
+  grid-area: status; justify-self: end; border: 1px solid var(--timer-line); border-radius: 99px;
+  background: #ffffff0b; color: var(--timer-muted); padding: 7px 10px;
+  font: 650 12px/1.15 var(--focus-font); text-transform: none; letter-spacing: 0;
+  transition: background-color 380ms ease, border-color 380ms ease, color 380ms ease;
+}
+.study-focus-page .is-running > .focus-state .focus-status i { opacity: 1; background: var(--timer-dot); transition: background-color 380ms ease; }
+.study-focus-page .is-running > .focus-state .task-material-summary {
+  grid-area: material; width: fit-content; max-width: 100%; justify-self: start;
+  border-color: var(--timer-line); color: var(--timer-text); background: #ffffff0b;
+}
+.study-focus-page .is-running > .focus-state .task-material-summary svg { color: var(--timer-text); background: #ffffff19; }
+.study-focus-page .v5-focus-timer {
+  grid-area: timer; display: grid; justify-items: center; min-width: 0; width: 100%;
+  padding: 0; margin: 0; border: 0; background: transparent; color: var(--timer-text); font-family: var(--focus-font);
+}
+.v5-timer-ring { position: relative; display: grid; place-items: center; width: clamp(175px, 32vw, 224px); aspect-ratio: 1; }
+.v5-timer-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.v5-timer-ring circle { fill: none; stroke-width: 8; }
+.v5-timer-ring-track { stroke: var(--timer-track); transition: stroke 380ms ease; }
+.v5-timer-ring-from { stop-color: var(--timer-from); transition: stop-color 380ms ease; }
+.v5-timer-ring-to { stop-color: var(--timer-to); transition: stop-color 380ms ease; }
+.v5-timer-ring-progress { stroke-linecap: round; transition: stroke-dashoffset 700ms linear; }
+.v5-focus-timer[data-paused="true"] .v5-timer-ring-progress { transition: none; }
+.v5-timer-ring-center { position: relative; text-align: center; max-width: 100%; padding: 10px; }
+.v5-timer-ring-center span, .v5-timer-ring-center small { display: block; color: var(--timer-muted); font-size: 11px; }
+.v5-timer-ring-center span { font-weight: 700; letter-spacing: .095em; text-transform: uppercase; }
+.v5-timer-ring-center strong {
+  display: block; margin: 4px 0; font-size: clamp(35px, 7vw, 48px); font-weight: 750;
+  line-height: 1.15; letter-spacing: -.05em; font-variant-numeric: tabular-nums;
+}
+.study-focus-page .v5-timer-readouts { display: flex; justify-content: center; margin: 4px 0 0; text-align: center; }
+.v5-timer-readouts > div { min-width: 90px; padding: 0 14px; }
+.v5-timer-readouts > div + div { border-left: 1px solid var(--timer-line); }
+.v5-timer-readouts dt { color: var(--timer-muted); font-size: 12px; }
+.v5-timer-readouts dd { margin: 2px 0 0; font-weight: 750; font-size: 20px; font-variant-numeric: tabular-nums; }
+.study-focus-page .v5-focus-timer p { color: var(--timer-muted); margin: 8px 0 0; text-align: center; font-size: 12px; }
+.study-focus-page .production-workspace .focus-session-actions {
+  grid-area: actions; justify-self: center; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  width: min(100%, 560px); margin: 6px 0 0; gap: 10px;
+}
+.study-focus-page .production-workspace .focus-session-actions .focus-action {
+  width: 100%; min-width: 0; min-height: clamp(53px, 7vw, 64px); padding: 10px;
+  border-radius: 14px; font: 720 clamp(12px, 2.5vw, 15px)/1.3 var(--focus-font);
+  white-space: normal; box-shadow: none;
+  transition: background-color 380ms ease, border-color 380ms ease, color 380ms ease, transform 160ms ease;
+}
+.study-focus-page .production-workspace .focus-session-actions .break {
+  background-color: var(--timer-action); background-image: linear-gradient(115deg, transparent, #ffffff22);
+  color: var(--timer-action-text); border: 1px solid var(--timer-action-line);
+}
+.focus-pause-icon { display: inline-flex; flex: none; gap: 5px; }
+.focus-pause-icon::before, .focus-pause-icon::after {
+  content: ""; width: 5px; height: 22px; border-radius: 2px; background: currentColor;
+}
+.study-focus-page .production-workspace .focus-session-actions .finish {
+  background: #ffffff0e; color: var(--timer-text); border: 1px solid var(--timer-line);
+}
+.study-focus-page .production-workspace .focus-session-actions .focus-action:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.12); }
+.study-focus-page .production-workspace .focus-session-actions .focus-action:focus-visible { outline: 2px solid var(--timer-action-line); outline-offset: 3px; }
+.motion-system--reduced .product-v5:has(.is-focus-route),
+.motion-system--reduced .study-focus-page .is-running > .focus-state :is(.focus-status, .focus-status i, .focus-action, circle, stop) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .product-v5:has(.is-focus-route),
+  .study-focus-page .is-running > .focus-state :is(.focus-status, .focus-status i, .focus-action, circle, stop) { transition: none; }
+}
+.study-focus-page .study-materials, .study-focus-page .study-material-empty {
+  background: transparent; padding: 16px var(--focus-gutter); border-top: 1px solid var(--timer-line); gap: 20px;
+}
+.study-focus-page .study-materials.is-mixed { grid-template-columns: minmax(0, 1.9fr) minmax(240px, 1fr); }
+.study-focus-page .study-materials .page-eyebrow { color: var(--timer-muted); overflow-wrap: anywhere; }
+.study-focus-page .study-materials .rdi-text-button { color: var(--timer-from); }
+.study-focus-page .focus-video-source summary { color: var(--timer-text); min-height: 44px; align-content: center; cursor: pointer; }
+.study-focus-page .study-inline-page h3 { margin: 4px 0 12px; font-size: 17px; overflow-wrap: anywhere; }
+.study-focus-page .study-page-boundaries { justify-content: flex-start; flex-wrap: wrap; gap: 10px 24px; border-bottom: 1px solid var(--timer-line); padding-bottom: 12px; margin-bottom: 12px; }
+.study-focus-page .study-page-boundaries strong { color: var(--timer-text); font-size: 22px; }
+.study-focus-page .resource-progress-current { background: #ffffff12; border-color: var(--timer-line); }
+.study-focus-page .resource-progress-current span, .study-focus-page .study-material-notice { color: var(--timer-muted); }
+.study-focus-page .study-materials input { color: #172b4d; background: #fff; }
+.study-focus-page .resource-progress-draft { grid-column: 1/-1; color: var(--timer-muted); font-size: 12px; }
+.study-focus-page .study-inline-page .resource-progress-panel footer button { min-height: 44px; color: #234c98; }
+.study-focus-page .resource-progress-panel.is-position-only { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.study-focus-page .is-position-only :is(footer, .resource-progress-draft, .resource-progress-total) { grid-column: auto; margin: 0; }
+.study-focus-page .is-position-only :is(.resource-progress-draft, .resource-progress-total) { grid-column: 1/-1; }
+.study-focus-page .resource-progress-total summary { cursor: pointer; min-height: 36px; align-content: center; font-size: 12px; color: var(--timer-muted); }
+.study-focus-page .resource-progress-total label { margin-top: 4px; }
+.study-focus-page .youtube-player-stage { border: 0; border-radius: 12px; background: #18241e; }
+.study-focus-page .youtube-player-stage video { width: 100%; height: 100%; display: block; }
+.study-focus-page .youtube-current-video { background: transparent; border: 0; padding: 10px 0; }
+.study-focus-page .youtube-current-progress { color: var(--timer-muted); }
+
+@media (max-width: 760px) {
+  .study-focus-page .study-materials.is-mixed { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .study-focus-page .is-mixed .study-inline-page {
+    position: static; padding: 12px 0 0; border: 0; border-top: 1px solid var(--timer-line);
+  }
+  .study-focus-page .production-workspace .focus-session-actions .focus-action { flex: 1; }
+}

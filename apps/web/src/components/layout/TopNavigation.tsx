@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import GooeyNav from "../motion/GooeyNav";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Icon } from "../Icon";
 import { trapDialogTab } from "../../lib/dialog-focus";
 import "./top-navigation.css";
+import "./brand-lockup.css";
 
 export interface ApplicationNavItem { to: string; label: string; end?: boolean }
 export const PRODUCT_NAVIGATION: ApplicationNavItem[] = [
@@ -19,12 +21,14 @@ interface Props {
   email?: string;
   focus?: boolean;
   review?: boolean;
+  coachBelow?: boolean;
+  action?: ReactNode;
   onCoach: () => void;
   onSignOut?: () => Promise<void>;
 }
 
 /** Product chrome shared with the Lab; authentication stays with the caller. */
-export function TopNavigation({ items = PRODUCT_NAVIGATION, home = "/", settings = "/settings", displayName, email, focus = false, review = false, onCoach, onSignOut }: Props) {
+export function TopNavigation({ items = PRODUCT_NAVIGATION, home = "/", settings = "/settings", displayName, email, focus = false, review = false, coachBelow = false, action, onCoach, onSignOut }: Props) {
   const location = useLocation();
   const [sheet, setSheet] = useState<"navigation" | "account" | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -56,15 +60,13 @@ export function TopNavigation({ items = PRODUCT_NAVIGATION, home = "/", settings
   }
   return <header className={`application-nav ${scrolled ? "is-scrolled" : ""} ${focus ? "is-focus" : ""}`}>
     <div className="application-nav-inner">
-      <Link to={home} className="application-brand" aria-label="KPSS Koçu — Bugün">
-        <picture>
-          <source media="(max-width: 600px)" srcSet="/brand/kpss-kocu-mark.svg" />
-          <img src="/brand/kpss-kocu-logo.svg" width={728} height={304} alt="" aria-hidden="true" />
-        </picture>
+      <Link to={home} className="application-brand" aria-label="KPSS Koçum — Bugün">
+        <img className="application-brand-logo" src="/brand/kpss-kocum-logo.webp" width={768} height={178} alt="" />
       </Link>
-      {focus ? <span className="application-focus-label"><Icon name="timer" size={17} />Odak Modu</span> : <nav className="application-desktop-links" aria-label="Ana gezinme">{items.map((item) => <NavLink key={item.to} to={item.to} end={item.end}>{item.label}</NavLink>)}</nav>}
+      {focus ? <span className="application-focus-label"><Icon name="timer" size={17} />Odak Modu</span> : <div className="application-gooey-desktop"><GooeyNav items={items.map(item => ({ label: item.label, href: item.to }))} activeIndex={Math.max(0, items.findIndex(item => item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)))} theme="light" color="#1E3B5F" activeTextColor="#FFFFFF" animationTime={600} timeVariance={160} particleCount={14} spread={40} gooeyness={0.65} hoverEffect={false} /></div>}
       <div className="application-nav-actions">
-        <button type="button" className="application-coach" onClick={onCoach}><Icon name="user" size={17} /><span>Koça Sor</span></button>
+        {action}
+        {!coachBelow && <button type="button" className="application-coach" onClick={onCoach}><Icon name="user" size={17} /><span>Koça Sor</span></button>}
         {focus ? <Link to={home} className="application-focus-exit">Bugüne dön <Icon name="arrow" size={16} /></Link> : <>
           <button type="button" className="application-account" aria-label="Hesap menüsü" aria-haspopup="dialog" aria-expanded={sheet === "account"} onClick={(event) => open("account", event.currentTarget)}>{displayName.slice(0, 1).toLocaleUpperCase("tr-TR")}</button>
           <button type="button" className="application-menu-trigger" aria-label="Gezinme menüsü" aria-haspopup="dialog" aria-expanded={sheet === "navigation"} onClick={(event) => open("navigation", event.currentTarget)}><Icon name="menu" /></button>

@@ -19,6 +19,7 @@ import { Icon } from "./Icon";
 interface QuickAddTaskDrawerProps {
   readonly initialDate?: string;
   readonly open: boolean;
+  readonly demo?: boolean;
   readonly onClose: () => void;
   readonly onApplied?: () => void;
 }
@@ -33,6 +34,7 @@ const EMPTY_FORM: QuickAddFormValue = {
 export function QuickAddTaskDrawer({
   initialDate,
   open,
+  demo = false,
   onClose,
   onApplied,
 }: QuickAddTaskDrawerProps) {
@@ -177,7 +179,7 @@ export function QuickAddTaskDrawer({
     >
       <header className="quick-add-header">
         <div>
-          <span>Hızlı görev</span>
+          <span>{demo ? "DEMO · Hızlı görev" : "Hızlı görev"}</span>
           <h2 id="quick-add-title">Görev Ekle</h2>
         </div>
         <button
@@ -192,8 +194,7 @@ export function QuickAddTaskDrawer({
 
       <div className="quick-add-body">
         <p className="quick-add-intro">
-          Haftayı yeniden oluşturmadan tek bir görev adayı hazırla.
-          Görev ancak önizlemeyi açıkça onayladığında plana eklenir.
+          {demo ? "Görev bilgilerini gir, önizle ve sentetik plana ekle." : "Haftayı yeniden oluşturmadan tek bir görev adayı hazırla. Görev ancak önizlemeyi açıkça onayladığında plana eklenir."}
         </p>
 
         {loadingOptions ? (
@@ -319,7 +320,7 @@ export function QuickAddTaskDrawer({
                 onClick={() => void applyConfirmed()}
               >
                 <Icon name="check" weight="bold" />
-                {applying ? "Ekleniyor…" : "Onayla ve Görevi Ekle"}
+                {applying ? "Ekleniyor…" : demo ? "Onayla ve DEMO’ya ekle" : "Onayla ve Görevi Ekle"}
               </button>
             )}
           </section>
@@ -327,14 +328,14 @@ export function QuickAddTaskDrawer({
 
         {applied && (
           <section className="quick-add-preview is-ready" aria-live="polite">
-            <div className="quick-add-preview-state">Görev eklendi</div>
+            <div className="quick-add-preview-state">{demo ? "DEMO görevi eklendi" : "Görev eklendi"}</div>
             <h3>{applied.task.title}</h3>
             <p>
               {applied.task.planned_date} · {applied.task.estimated_minutes} dk
             </p>
             <div className="quick-add-preview-only">
               <Icon name="check" weight="bold" />
-              Bugün ve Haftam görünümü yenilendi
+              {demo ? "Sentetik Haftam görünümü yenilendi" : "Bugün ve Haftam görünümü yenilendi"}
             </div>
             <button className="quick-add-preview-button" type="button" onClick={onClose}>
               Tamam

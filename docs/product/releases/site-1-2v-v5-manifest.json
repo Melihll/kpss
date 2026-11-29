@@ -1,0 +1,158 @@
+{
+  "product": "KPSS Koçu V5 · Site 1.2v",
+  "web": {
+    "screens": [
+      "Today",
+      "Focus",
+      "Haftam",
+      "Yol Haritası",
+      "Kaynaklar",
+      "İlerleme"
+    ],
+    "artifactSha256": "29f6cf20a0292f702a86922c7051f5361fd7dd7dde9267debc083646ade95537",
+    "previewOnly": [
+      "weekly plan editor draft",
+      "Book V1"
+    ]
+  },
+  "migrations": [
+    {
+      "file": "20260919120000_ai_coach_proactive_state_v1.sql",
+      "sha256": "b0e43f0b474a4d04f03f445f654660f96adcc05e4f8264d02c447688ee20d5de",
+      "replaySha256": "b0e43f0b474a4d04f03f445f654660f96adcc05e4f8264d02c447688ee20d5de"
+    },
+    {
+      "file": "20261009120000_onboarding_integrity_safety.sql",
+      "sha256": "317948c7b39fffe23ddfca1a1373d4dce49d70c40b7e5fd94d7ffa94ebdee604",
+      "replaySha256": "317948c7b39fffe23ddfca1a1373d4dce49d70c40b7e5fd94d7ffa94ebdee604"
+    },
+    {
+      "file": "20261009121000_p48_explicit_week_once.sql",
+      "sha256": "5c483e30b940d6760edeade8f91e7b2cf2082768805627d3d1a9d4eead73cfb7",
+      "replaySha256": "5c483e30b940d6760edeade8f91e7b2cf2082768805627d3d1a9d4eead73cfb7"
+    },
+    {
+      "file": "20261010200000_s0_cross_channel_integrity.sql",
+      "sha256": "649831f0736440b7196c9f595429e55364af973deac40adb65cf785ad7a0078d",
+      "replaySha256": "649831f0736440b7196c9f595429e55364af973deac40adb65cf785ad7a0078d"
+    },
+    {
+      "file": "20261010210000_s0_r2_plan_writer_boundary.sql",
+      "sha256": "004c50a18222ff73d52180668d4739bf2c8cc87f81066ca20178c56d629a85d8",
+      "replaySha256": "ec06cbcb1d43e367e8775a6a8c94295562d9019f1a48d2adfaa1507bfb5cfb7a"
+    },
+    {
+      "file": "20261010211000_s0_r2_grouped_baseline_compatibility.sql",
+      "sha256": "bf6a9ebadb8d9d44cbaa03e9eb02b2f46d53f920c0e3935d5e20daa3a937dd3a",
+      "replaySha256": "bf6a9ebadb8d9d44cbaa03e9eb02b2f46d53f920c0e3935d5e20daa3a937dd3a"
+    },
+    {
+      "file": "20261010212000_s0_r2_revision_and_cascade_guards.sql",
+      "sha256": "5e9fda48613e57e5c8e601b25dddcebe90bce987ce5ef9ce3370023a502069b4",
+      "replaySha256": "5e9fda48613e57e5c8e601b25dddcebe90bce987ce5ef9ce3370023a502069b4"
+    },
+    {
+      "file": "20261010213000_s0_r2_confirmed_lineage_freshness.sql",
+      "sha256": "2eb1e02cc563df2a746fa3311dcb910ea3fc4b5b512e0b46e44d4e00afd433c8",
+      "replaySha256": "2eb1e02cc563df2a746fa3311dcb910ea3fc4b5b512e0b46e44d4e00afd433c8"
+    },
+    {
+      "file": "20261010214000_s0_r2_execution_lock_protocol.sql",
+      "sha256": "88ee14b3ea87d747aeff045d05f3e8a2f696dcc8c27d359e133780c953e8e4aa",
+      "replaySha256": "88ee14b3ea87d747aeff045d05f3e8a2f696dcc8c27d359e133780c953e8e4aa"
+    },
+    {
+      "file": "20261010215000_s0_r2_week_budget_and_accounting_scope.sql",
+      "sha256": "a5ba1231693bb1bd7b7e0cc7cc40a4335ffa93c23fc2f4056c0dda8125601b13",
+      "replaySha256": "a5ba1231693bb1bd7b7e0cc7cc40a4335ffa93c23fc2f4056c0dda8125601b13"
+    },
+    {
+      "file": "20261010220000_s0_r2_actual_progress_protection.sql",
+      "sha256": "d47c1f2281e701dab2e280964c7ab5862f55d2ab8d593481dec0688d0a7c0293",
+      "replaySha256": "d47c1f2281e701dab2e280964c7ab5862f55d2ab8d593481dec0688d0a7c0293"
+    },
+    {
+      "file": "20261011160000_daily_study_capacity.sql",
+      "sha256": "355b8b7bc934baf440f3af34103e2fd88b032a7c0012ca406b9e00b816c39011",
+      "replaySha256": "355b8b7bc934baf440f3af34103e2fd88b032a7c0012ca406b9e00b816c39011"
+    },
+    {
+      "file": "20261011161000_daily_capacity_p48_source.sql",
+      "sha256": "5b6a51493c2685ca2c1735b98a6b0f94dde97d6caf8b4ef3744b679b9cad6a2b",
+      "replaySha256": "5b6a51493c2685ca2c1735b98a6b0f94dde97d6caf8b4ef3744b679b9cad6a2b"
+    },
+    {
+      "file": "20261011162000_daily_capacity_readiness_dates.sql",
+      "sha256": "d51146b5fcf429c0ff26ba7a47699f2c40ea23b6eb9e06289d88aaa20f77758c",
+      "replaySha256": "d51146b5fcf429c0ff26ba7a47699f2c40ea23b6eb9e06289d88aaa20f77758c"
+    },
+    {
+      "file": "20261011163000_daily_capacity_target_boundary.sql",
+      "sha256": "7af349dd58bed84b43fee38e17645ae4d94b97582059e643ff47c9c217bf2670",
+      "replaySha256": "7af349dd58bed84b43fee38e17645ae4d94b97582059e643ff47c9c217bf2670"
+    },
+    {
+      "file": "20261011180000_initial_manual_plan.sql",
+      "sha256": "43d81765d99e167a6f1d7ce008de7597abf0e66db963779931e952361b676831",
+      "replaySha256": "43d81765d99e167a6f1d7ce008de7597abf0e66db963779931e952361b676831"
+    },
+    {
+      "file": "20261011181000_initial_manual_plan_validation.sql",
+      "sha256": "d232103e3067cdec0ebec2c86e63289d0fa8c4a450e8370c9d355d37882698c2",
+      "replaySha256": "d232103e3067cdec0ebec2c86e63289d0fa8c4a450e8370c9d355d37882698c2"
+    },
+    {
+      "file": "20261011182000_initial_manual_receipt_lifetime.sql",
+      "sha256": "6a745c4817e5ad9706bb4dca4478d711d26e4a53ca1fa5913e37beee9eaa5967",
+      "replaySha256": "6a745c4817e5ad9706bb4dca4478d711d26e4a53ca1fa5913e37beee9eaa5967"
+    },
+    {
+      "file": "20261011200000_weekly_study_view.sql",
+      "sha256": "c5e39a6b09df1adde8d22d6ecdf87dd2d0429cea44b2718d8955600ef1ef648c",
+      "replaySha256": "c5e39a6b09df1adde8d22d6ecdf87dd2d0429cea44b2718d8955600ef1ef648c"
+    },
+    {
+      "file": "20261011201000_weekly_bound_material_protection.sql",
+      "sha256": "1d7f81b3ecd9dd5db5be467c8f8c8bbf44d9628f3f1583c76e6744d74f1619e1",
+      "replaySha256": "1d7f81b3ecd9dd5db5be467c8f8c8bbf44d9628f3f1583c76e6744d74f1619e1"
+    },
+    {
+      "file": "20261011202000_weekly_unknown_execution_capacity.sql",
+      "sha256": "c1cf1d518c1fa32db2dac9caaec7a43969e5c91bcdee27a5fa44cba44bf018ff",
+      "replaySha256": "c1cf1d518c1fa32db2dac9caaec7a43969e5c91bcdee27a5fa44cba44bf018ff"
+    },
+    {
+      "file": "20261014200000_returning_manual_week_plan.sql",
+      "sha256": "6e8aceeec9cd81d2dafb85768683ff96996f65eaac1b29dd06452d39a955e7bf",
+      "replaySha256": "6e8aceeec9cd81d2dafb85768683ff96996f65eaac1b29dd06452d39a955e7bf"
+    },
+    {
+      "file": "20261122180000_video_self_reports.sql",
+      "sha256": "656823812322d917305b197d5285fad6d6c5f23038b747b23010d0ef23a45fff",
+      "replaySha256": "656823812322d917305b197d5285fad6d6c5f23038b747b23010d0ef23a45fff"
+    }
+  ],
+  "productionBridge": {
+    "version": "20261010210000",
+    "path": "docs/product/releases/site-1-2v-v5-owner-bridge.fragment.sql",
+    "sha256": "c5b325a9dc6a42d0d4c66a595a8dc714bea3562009e372d8bbde8561029c9d02",
+    "insertBefore": "CREATE OR REPLACE FUNCTION public.start_task(p_task_id uuid)",
+    "sameTransaction": true
+  },
+  "edge": [
+    {
+      "name": "app-api",
+      "sha256": "a43698462680ea552d64b22b87b494b40e27382424c1b7fe7b13bc4b245b6357",
+      "verifyJwt": true
+    },
+    {
+      "name": "scheduler-worker",
+      "sha256": "617dc112a93e9400a6a1ec155332c7fb59109aaae6e2e076dd7a317b7fc8500a",
+      "verifyJwt": false
+    }
+  ],
+  "excluded": [
+    "Book V1",
+    "Telegram integration deployment"
+  ]
+}

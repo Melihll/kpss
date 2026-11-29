@@ -1,0 +1,18 @@
+.product-v5 .production-workspace .focus-action.v5-start-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 20px;
+  border: 1px solid #396584;
+  border-radius: 14px;
+  background: #123757;
+  color: white;
+  font-family: "KPSS Sora", system-ui, sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+.product-v5 .production-workspace .focus-action.v5-start-action:hover:not(:disabled) { background: #1b496e; }
+.product-v5 .production-workspace .focus-action.v5-start-action:focus-visible { outline: 2px solid #4e87aa; outline-offset: 3px; }
+.product-v5 .production-workspace .focus-action.v5-start-action:disabled { opacity: .7; cursor: wait; }

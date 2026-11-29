@@ -1,0 +1,11 @@
+.application-brand .application-brand-logo {
+  display: block;
+  width: 170px;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 600px) {
+  .application-nav .application-brand { width: auto; justify-content: flex-start; }
+  .application-brand .application-brand-logo { width: clamp(112px, 40vw, 156px); }
+}

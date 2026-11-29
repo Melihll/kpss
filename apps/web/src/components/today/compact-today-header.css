@@ -1,0 +1,34 @@
+/* Today presentation only; Focus and all card interiors keep their existing layout. */
+.product-shell.product-v5.today-v5 .route-stage{padding-top:16px;}
+.product-shell.product-v5.today-v5 .today-page{row-gap:8px;}
+.product-shell.product-v5.today-v5 .today-page .today-page-header{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ grid-template-areas:"welcome coach date";align-items:start;column-gap:24px;row-gap:10px;margin:0;
+}
+.product-shell.product-v5.today-v5 .today-page-header>div:first-child{grid-area:welcome;min-width:0;}
+.product-shell.product-v5.today-v5 .today-page-header .today-welcome-line{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;}
+.product-shell.product-v5.today-v5 .today-page-header .today-welcome-line h1{margin:0;}
+.product-shell.product-v5.today-v5 .today-page-header>.coach-cta-slot{grid-area:coach;width:auto;padding:0;align-self:start;justify-self:center;margin-top:4px;}
+.product-shell.product-v5.today-v5 .today-page .today-page-header .today-header-side{grid-area:date;min-width:0;width:auto;max-width:none;justify-self:end;justify-items:end;align-items:start;gap:3px;}
+.product-shell.product-v5.today-v5 .today-page .today-page-header .v5-date{margin:0;text-align:right;justify-self:end;}
+.product-shell.product-v5.today-v5 .today-page .today-page-header .exam-countdown{min-height:0;justify-content:flex-start;}
+.product-shell.product-v5.today-v5 .today-page-header .exam-count-label{margin-top:0;}
+@media(max-width:1000px){
+ .product-shell.product-v5.today-v5 .today-page .today-page-header{grid-template-columns:minmax(0,1fr) 145px;grid-template-areas:"welcome date" "coach coach";column-gap:16px;row-gap:12px;}
+ .product-shell.product-v5.today-v5 .today-page-header>.coach-cta-slot{margin-top:0;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .today-header-side{grid-template-columns:1fr;width:145px;}
+ .product-shell.product-v5.today-v5 .today-page-header .v5-date em{display:block;margin-left:0;}
+}
+@media(max-width:600px){
+ .product-shell.product-v5.today-v5 .today-page .today-page-header{grid-template-columns:minmax(0,1fr) 112px;column-gap:12px;row-gap:10px;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .today-header-side{width:112px;}
+ .product-shell.product-v5.today-v5 .today-page-header .today-welcome-line{gap:4px;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .exam-countdown{min-height:0;}
+}
+@media(max-width:360px){
+ .product-shell.product-v5.today-v5 .today-page .today-page-header{grid-template-columns:minmax(0,1fr) 88px;column-gap:10px;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .today-header-side{width:88px;}
+ .product-shell.product-v5.today-v5 .today-page-header .v5-date{font-size:18px;}
+ .product-shell.product-v5.today-v5 .today-page-header .study-streak-badge--premium{gap:5px;padding-inline:7px;}
+ .product-shell.product-v5.today-v5 .today-page-header .study-streak-badge--premium small{padding-left:5px;}
+}

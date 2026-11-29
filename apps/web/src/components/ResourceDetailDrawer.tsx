@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ResourceForecast, TaskMaterialScope } from "../lib/roadmap";
 import type { ResourcePageProgress } from "../lib/resource-progress-ui";
 import { callAppApi } from "../lib/app-api";
@@ -17,6 +18,7 @@ import {
 export type ResourceDetailTab = "page" | "video";
 
 interface ResourceDetailDrawerProps {
+  readonly libraryPresentation?: boolean;
   readonly resource: ResourceForecast | null;
   readonly materialScope?: TaskMaterialScope | null;
   readonly pageProgress: ResourcePageProgress | null;
@@ -45,6 +47,7 @@ function updateVideoProgress(
 }
 
 export function ResourceDetailDrawer({
+  libraryPresentation = false,
   resource,
   materialScope = null,
   pageProgress,
@@ -116,9 +119,9 @@ export function ResourceDetailDrawer({
         }
       : null;
 
-  return <>
+  const drawer = <>
     <button
-      className="resource-detail-backdrop"
+      className={`resource-detail-backdrop ${libraryPresentation ? "resources-library-backdrop" : ""}`}
       type="button"
       aria-label="Kaynak detayını kapat"
       onClick={onClose}
@@ -126,7 +129,7 @@ export function ResourceDetailDrawer({
     <aside
       ref={dialogRef}
       tabIndex={-1}
-      className="resource-detail-drawer"
+      className={`resource-detail-drawer ${libraryPresentation ? "resources-library-detail" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="resource-detail-title"
@@ -135,7 +138,7 @@ export function ResourceDetailDrawer({
         <div>
           <span>Kaynak detayı</span>
           <h2 id="resource-detail-title">{resource.resourceName}</h2>
-          <small>Sayfa ve video ilerlemesi tek yerde</small>
+          <small>{libraryPresentation ? "Sayfa konumu ve video ilerlemesi" : "Sayfa ve video ilerlemesi tek yerde"}</small>
         </div>
         <button type="button" aria-label="Kapat" onClick={onClose}>×</button>
       </header>
@@ -151,10 +154,10 @@ export function ResourceDetailDrawer({
           <span>Sayfa</span>
           <strong>
             {pageProgress
-              ? `${pageProgress.currentPage} / ${pageProgress.totalPages}`
+              ? libraryPresentation ? `${pageProgress.currentPage}. sayfa` : `${pageProgress.currentPage} / ${pageProgress.totalPages}`
               : "Takip yok"}
           </strong>
-          <small>{pageProgress ? `%${pageProgress.progressPercent}` : "Sayfa ilerlemesi"}</small>
+          <small>{pageProgress ? libraryPresentation ? `${pageProgress.totalPages} sayfalık kaynak` : `%${pageProgress.progressPercent}` : libraryPresentation ? "Konum kaydı yok" : "Sayfa ilerlemesi"}</small>
         </button>
 
         <button
@@ -169,14 +172,14 @@ export function ResourceDetailDrawer({
             {videoSummaryError
               ? "Alınamadı"
               : videoLibrary
-                ? `${videoSummary.completedVideos} / ${videoSummary.totalVideos}`
+                ? libraryPresentation && videoSummary.totalVideos === 0 ? "Video yok" : `${videoSummary.completedVideos} / ${videoSummary.totalVideos}`
                 : "Yükleniyor…"}
           </strong>
           <small>
             {videoSummaryError
               ? "Tekrar deneyin"
               : videoLibrary
-                ? `%${videoSummary.progressPercent} · ${youtubeTimeLabel(videoSummary.watchedSeconds)} izlendi`
+                ? libraryPresentation && videoSummary.totalVideos === 0 ? "Bağlı video bulunmuyor" : `%${videoSummary.progressPercent} · ${youtubeTimeLabel(videoSummary.watchedSeconds)} izlendi`
                 : "Video ilerlemesi"}
           </small>
         </button>
@@ -196,6 +199,7 @@ export function ResourceDetailDrawer({
             aria-label="Sayfa ilerlemesi"
           >
             <ResourceProgressPanel
+              positionLabels={libraryPresentation}
               resource={resource}
               progress={pageProgress}
               onSaved={onPageSaved}
@@ -228,4 +232,7 @@ export function ResourceDetailDrawer({
       </div>
     </aside>
   </>;
+  // Route entrance transforms can make fixed drawers relative to the page.
+  // The library drawer belongs to the viewport; other entry points keep their presentation.
+  return libraryPresentation ? createPortal(drawer, document.body) : drawer;
 }

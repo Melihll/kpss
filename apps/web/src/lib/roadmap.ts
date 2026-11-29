@@ -37,6 +37,8 @@ export interface RoadmapTask {
   resource_id?: string | null;
   material_resource_id?: string | null;
   material_scope?: TaskMaterialScope | null;
+  subject_id?: string | null;
+  curriculum_node_id?: string | null;
   subjects?: { name: string } | null;
   resources?: { id?: string; name: string; resource_type: string } | null;
   task_progress?: Array<{ completed_minutes: number; actual_study_minutes: number }>;
@@ -86,6 +88,8 @@ export interface RoadmapMilestone {
 
 export interface RoadmapResponse {
   configured: boolean;
+  setupRequired?: boolean;
+  weekGenerationReadiness?: { ready: boolean; reason: string | null };
   strategy?: {
     scoreType: string;
     targetExamDate: string;
@@ -95,11 +99,17 @@ export interface RoadmapResponse {
     daysToExam: number;
   };
   subjectForecasts?: SubjectForecast[];
+  /** Existing /p48/roadmap evidence, before the forecast consumes its budget. */
+  materialWorkloads?: Record<string, {
+    totalRemainingMinutes: number;
+    page: { currentPage: number; totalPages: number; remainingPages: number; remainingMinutes: number } | null;
+    video: { watchedSeconds: number; durationSeconds: number; remainingSeconds: number; remainingMinutes: number } | null;
+  }>;
   months?: MonthSummary[];
   periods?: Array<{ name: string; periodType: string; startDate: string; endDate: string; capacityMultiplier: number | null }>;
   milestones?: RoadmapMilestone[];
   currentWeek?: {
-    plan: { id: string; week_start_date: string; week_end_date: string; available_minutes: number; planning_budget_minutes: number | null; planned_minutes: number } | null;
+    plan: { id: string; exam_profile_id?: string; week_start_date: string; week_end_date: string; available_minutes: number; planning_budget_minutes: number | null; planned_minutes: number } | null;
     tasks: RoadmapTask[];
   };
   capacity?: {

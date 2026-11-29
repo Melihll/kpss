@@ -20,11 +20,15 @@ interface TaskActionRequest {
 interface TaskActionPreviewDrawerProps {
   readonly request: TaskActionRequest | null;
   readonly onClose: () => void;
+  readonly allowedActions?: readonly TaskActionPreviewAction[];
+  readonly demo?: boolean;
 }
 
 export function TaskActionPreviewDrawer({
   request,
   onClose,
+  allowedActions = ["DEFER", "REMOVE_TODAY", "DURATION_DETAILS"],
+  demo = false,
 }: TaskActionPreviewDrawerProps) {
   const [action, setAction] = useState<TaskActionPreviewAction | null>(null);
   const [preview, setPreview] = useState<TaskActionPreviewResponse | null>(null);
@@ -124,7 +128,7 @@ export function TaskActionPreviewDrawer({
     >
       <header className="task-action-drawer-header">
         <div>
-          <span>Görev işlemi · Önizleme</span>
+          <span>{demo ? "DEMO · Görev işlemi" : "Görev işlemi · Önizleme"}</span>
           <h2 id="task-action-title">{request.task.title}</h2>
         </div>
         <button
@@ -138,8 +142,8 @@ export function TaskActionPreviewDrawer({
       </header>
 
       <div className="task-action-drawer-body">
-        <div className="task-action-tabs" aria-label="Görev işlemleri">
-          {(["DEFER", "REMOVE_TODAY", "DURATION_DETAILS"] as const).map((item) => (
+        {allowedActions.length > 1 && <div className="task-action-tabs" aria-label="Görev işlemleri">
+          {allowedActions.map((item) => (
             <button
               key={item}
               type="button"
@@ -150,7 +154,7 @@ export function TaskActionPreviewDrawer({
               {taskActionLabel(item)}
             </button>
           ))}
-        </div>
+        </div>}
 
         {loading && (
           <div className="task-action-loading" aria-live="polite">
@@ -229,7 +233,7 @@ export function TaskActionPreviewDrawer({
                 Yalnızca önizleme · Henüz plan veya görev değiştirilmedi
               </span>
             </div>
-            {preview.action==="DEFER"&&preview.status==="READY"&&<div className="inline-actions"><button type="button" className="primary-action" disabled={applying} onClick={()=>void applyCarryover()}>Devri onayla</button><button type="button" className="ghost-action" disabled={applying} onClick={onClose}>Vazgeç</button></div>}
+            {preview.action==="DEFER"&&preview.status==="READY"&&<div className="inline-actions"><button type="button" className="primary-action" disabled={applying} onClick={()=>void applyCarryover()}>{demo ? "DEMO devrini onayla" : "Devri onayla"}</button><button type="button" className="ghost-action" disabled={applying} onClick={onClose}>Vazgeç</button></div>}
           </section>
         )}
       </div>

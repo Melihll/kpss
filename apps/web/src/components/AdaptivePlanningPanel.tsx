@@ -86,7 +86,7 @@ export function AdaptivePlanningPanel() {
           <div><span>Minimum çalışma hedefi</span><strong>{minimum ? `${minimum.totalMinutes} / ${minimum.availableMinutes} dk` : "Henüz hesaplanmadı"}</strong>{minimum && <div className="projection-mini-line" role="progressbar" aria-label="Minimum çalışma hedefi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={minimumPercent}><i style={{ "--analysis-progress": `${minimumPercent}%` } as CSSProperties} /></div>}</div>
         </div>
         <p className="projection-attention-note">
-          Vaktin değiştiyse Bugün ekranındaki “Vaktim Değişti” ile Koç üzerinden Planner önizlemesine geç.
+          Vaktin değiştiyse Bugün ekranındaki “Günlük kapasite” bağlantısından müsaitliğini düzenle. Plan değişiklikleri için Koç üzerinden Planner önizlemesine geç.
         </p>
       </details>
     </>}

@@ -1,0 +1,45 @@
+{
+  "verifiedAt": "2026-10-29",
+  "shaders": {
+    "VERTEX": {
+      "sha256": "f5672aa2553a6685149c92dfe400fff73d72a1b2415d651c78d38f96bb713774",
+      "identical": true
+    },
+    "FRAGMENT": {
+      "sha256": "d73f13c0035897c7a1a283f5e5f20ebb698d83d991e219e762923ed794858767",
+      "identical": true
+    }
+  },
+  "preserved": {
+    "GooeyNav.tsx": {
+      "sha256": "cde185f2659ef3b6f253aec27008ad336175adfff991b75c96c91508c2183f69",
+      "identical": true
+    },
+    "OrbitRingStats.tsx": {
+      "sha256": "91a8196e36ef8f4043d87717be2d0616258c757b0e37e5de9eb50b09cb7e4cb0",
+      "identical": true
+    },
+    "orbit-ring-stats.css": {
+      "sha256": "3f0aedddbb8b706f5e432f860d68aa2931a8615a6ccf0a6dcdca1be313d87359",
+      "identical": true
+    },
+    "ClickSpark.tsx": {
+      "sha256": "c847a30ae2ac19844e623e1a384c839ab065df3f1c96eb607d6727916420abe1",
+      "identical": true
+    },
+    "Stepper.tsx": {
+      "sha256": "5e0770e1c4fe650b9fef15e9348857b6c0e78cdc1ea92f42fbd85e783b595b7d",
+      "identical": true
+    }
+  },
+  "originalSourceSha256": {
+    "GlassFold.original.tsx": "6835ec6b54ba01ebd478cfc7e554b7a853d1030451b84dfc1ce53a744728df6b",
+    "border-beam.tsx": "f1ff114b8d9e7261d9a5ad491ac35e870f62c01e5aa9cbdece1dd98b9c9e350a",
+    "border-beam-registry.json": "c13c3750acae55a83c70de69e3603574b9704f5f502ffafa5487d56ec5ee903f",
+    "HYPERIUX_LICENSE_EFFECTS": "a2e69cace9356e6973b0153aac668a2f8d078d540967e937eb1e5f3fe2a16a1b",
+    "BorderBeamPanel.tsx": "c92fabbea483b1bb6833559dd36a17a78726fa841e88e2b8892106822c8bdcfe",
+    "motiq-motion.ts": "b26e675fd9515670d431609ad426150f83085cb83f81f4c32a3654090c03221c",
+    "MOTIQ_LICENSE": "eef0c017b76d9357c301542a59340559f040c7acf9a311d59b2bfa96a7ee7e5b",
+    "VideoPlayerPro.original.tsx": "2bf54ce3493d4bdc9a78a161dbd4d64c432d78d8056b5850da40fd74502f6af0"
+  }
+}

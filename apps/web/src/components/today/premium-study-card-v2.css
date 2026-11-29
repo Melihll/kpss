@@ -1,0 +1,50 @@
+/* Opt-in candidate. Today-only spacing; protected CTA, outer proportions and dashboard stay intact. */
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium){min-height:380px;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.focus-state{padding:22px 24px;gap:16px;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .focus-main{align-self:stretch;width:100%;margin:0;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium{gap:10px;padding-block:18px;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium>section{border-radius:16px;padding:14px 16px;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium>.main-card-topics{position:relative;background:linear-gradient(120deg,#DCE6E9,#E5ECE8);box-shadow:inset 0 1px 0 #FFFFFF80;transition:box-shadow .2s ease;}
+.today-study-details--premium .main-card-topics::before{content:none;}
+.today-study-details--premium .main-card-topics:hover{box-shadow:inset 0 0 0 1px #FFFFFFB3,0 3px 12px #163C6308!important;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .today-study-details--premium .main-card-topics h3{font-size:11px;font-weight:650;letter-spacing:.10em;margin:0 0 7px;color:#526B76;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .today-study-details--premium .study-topic-list{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.4px;overflow-wrap:anywhere;color:#163C63;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium>.main-card-position{background:linear-gradient(135deg,#F4F5F0,#ECEFEA);box-shadow:inset 0 1px 0 #FFFFFFB3,inset 0 0 0 1px #D2DDDA80;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .book-location-value strong{font-size:40px;font-weight:650;line-height:1.12;letter-spacing:-1.3px;color:#163C63;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .book-location-value strong span{font:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;}
+.today-study-details--premium .book-location-rail{height:3px;margin-top:15px;margin-bottom:8px;background:linear-gradient(90deg,#ABBDC6,#D1DAD7);border-radius:3px;}
+.today-study-details--premium .book-location-marker{width:12px;height:12px;background:#287DCE;box-shadow:0 0 0 3px #F0F4EF,0 0 0 4px #287DCE55;}
+.today-study-details--premium .book-location-note{margin-top:5px;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium>.main-card-estimate{position:relative;display:block;padding:14px 16px 14px 30px;background:linear-gradient(120deg,#DEE8DA,#EAF0E5);box-shadow:inset 0 1px 0 #FFFFFF90;}
+.today-study-details--premium .main-card-estimate::before{content:"";position:absolute;left:12px;top:17px;bottom:13px;width:1px;background:#9AB7A5;}
+.today-study-details--premium .main-card-estimate::after{content:"";position:absolute;left:9px;top:16px;width:7px;height:7px;border-radius:50%;background:#709A83;box-shadow:0 0 0 3px #D6E4D5;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .today-study-details--premium .main-card-estimate h3{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1.4;margin:0 0 7px;color:#4E6A5B;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .main-card-estimate .study-estimate-date{font-size:18px;font-weight:600;line-height:1.35;color:#344F42;}
+.today-study-details--premium .main-card-estimate .forecast-finish{display:block;}
+.today-study-details--premium .main-card-estimate h3>svg{width:18px;height:18px;flex:none;}
+.today-study-details--premium .main-card-estimate .forecast-finish>svg{display:none;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .main-card-estimate .forecast-finish time{display:inline-block;font-size:24px;font-weight:650;line-height:1.25;letter-spacing:-.5px;color:#163C63;animation:premium-forecast-date .35s ease-out 1 both;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .main-card-estimate .study-detail-note{font-size:10px;line-height:1.4;margin-top:5px;color:#536C5E;}
+.animated-page-number,.page-number-digits{display:inline-flex;vertical-align:bottom;font-variant-numeric:tabular-nums;}
+.page-number-digit{position:relative;display:inline-block;width:1ch;height:1.12em;overflow:hidden;vertical-align:bottom;}
+.page-number-new{display:block;}
+.page-number-old{position:absolute;inset:0;}
+.is-changing .page-number-new{animation:page-number-enter .65s cubic-bezier(.2,.7,.2,1) 1 both;}
+.is-changing .page-number-old{animation:page-number-exit .65s cubic-bezier(.2,.7,.2,1) 1 both;}
+.animated-page-number[data-direction="down"]{--page-number-travel:-100%;}
+.animated-page-number[data-direction="up"]{--page-number-travel:100%;}
+@keyframes page-number-enter{from{transform:translateY(var(--page-number-travel));opacity:.15}to{transform:translateY(0);opacity:1}}
+@keyframes page-number-exit{from{transform:translateY(0);opacity:1}to{transform:translateY(calc(var(--page-number-travel)*-1));opacity:0}}
+@keyframes premium-forecast-date{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+.animated-page-number[data-motion="reduced"] .page-number-old{display:none;}
+.animated-page-number[data-motion="reduced"] .page-number-new{animation:none;}
+.today-study-details--premium .forecast-finish[data-motion="reduced"] time{animation:none!important;}
+.today-motion-off .today-study-details--premium .main-card-topics{transition:none!important;}
+@container frosted-main (max-width:740px){
+ .product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium){min-height:0;}
+ .product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.focus-state{padding:18px 20px;gap:14px;}
+ .product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium)>.today-study-details--premium{padding-top:0;padding-bottom:16px;gap:9px;}
+ .product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .today-study-details--premium .study-topic-list{font-size:18px;line-height:1.4;}
+ .product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--premium) .book-location-value strong{font-size:36px;}
+}
+@media(prefers-reduced-motion:reduce){.page-number-old{display:none;}.page-number-new,.today-study-details--premium .forecast-finish time{animation:none!important;}.today-study-details--premium .main-card-topics{transition:none!important;}}

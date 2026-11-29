@@ -1,0 +1,19 @@
+.coach-cta-slot { display: flex; align-items: center; justify-content: center; }
+.coach-rainbow-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  border: 1px solid #4d6e81;
+  border-radius: 12px;
+  background: #163c63;
+  color: white;
+  font: 700 14px/1.4 var(--wf-geist, "Geist", system-ui, sans-serif);
+  cursor: pointer;
+}
+.coach-rainbow-cta:focus-visible { outline: 2px solid #477c91; outline-offset: 4px; }
+.coach-rainbow-cta:hover { background: #1d4a72; }
+.coach-cta-mascot { display: grid; place-items: center; overflow: hidden; flex: none; }
+.coach-cta-mascot img { grid-area: 1 / 1; max-width: none; width: 52px; height: 52px; object-fit: contain; }

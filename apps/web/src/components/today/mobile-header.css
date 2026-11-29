@@ -1,0 +1,15 @@
+/* Phone header only: existing date/countdown data and streak dimensions are unchanged. */
+@media(max-width:600px){
+ .product-shell.product-v5.today-v5 .today-page .today-page-header:not(:has(>.coach-cta-slot)){grid-template-columns:minmax(0,1fr);grid-template-areas:"welcome" "streak" "date";gap:4px;}
+ .product-shell.product-v5.today-v5 .today-page-header h1{font-size:clamp(25px,7vw,28px)!important;line-height:1.12!important;letter-spacing:-.9px!important;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .today-header-side{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;justify-self:stretch;gap:6px 14px;width:100%;margin:0;padding:0;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .v5-date,
+ .product-shell.product-v5.today-v5.v5-frosted-preview.v5-type-geist .today-page .today-page-header .v5-date{font-size:14px;line-height:1.4;letter-spacing:-.2px;white-space:nowrap;text-align:left;}
+ .product-shell.product-v5.today-v5 .today-page-header .v5-date em{display:inline;margin-left:0;}
+ .product-shell.product-v5.today-v5 .today-page .today-page-header .exam-countdown{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:4px;min-height:0;white-space:nowrap;}
+ .product-shell.product-v5.today-v5 .today-page-header .exam-count-number{font-size:22px;line-height:1.2;letter-spacing:-.6px;margin:0;}
+ .product-shell.product-v5.today-v5 .today-page-header .exam-count-label{font-size:11px;line-height:1.4;margin:0;}
+ .product-shell.product-v5.today-v5 .today-page-header .exam-countdown[data-long="true"] .exam-count-number{font-size:20px;letter-spacing:-.4px;}
+ .product-shell.product-v5.today-v5 .today-page-header .exam-countdown.is-unknown{max-width:none;text-align:left;}
+ .product-shell.product-v5.today-v5 .today-page-header .exam-countdown.is-unknown>span{max-width:none;white-space:nowrap;}
+}

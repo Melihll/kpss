@@ -1,0 +1,13 @@
+.study-streak-inline{width:294px;max-width:100%;background:none;border:0;box-shadow:none;}
+.study-streak-inline-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:0;padding:2px 0;list-style:none;}
+.study-streak-inline-days li{display:flex;flex-direction:column;align-items:center;gap:5px;color:#59646A;font-size:11px;font-weight:500;line-height:1.3;}
+.study-streak-inline-dot{display:grid;place-items:center;width:32px;height:32px;max-width:100%;aspect-ratio:1;border-radius:50%;background:#DDE3E5;color:#65737B;border:1px solid #D2DADC;font-size:14px;font-weight:650;}
+.study-streak-inline-days .is-active .study-streak-inline-dot{background:#C4E4CB;color:#315E43;border-color:#AACDB5;}
+.study-streak-inline-days .is-rest.is-past .study-streak-inline-dot{background:#163C63;border-color:#163C63;color:#FFFFFF;}
+.study-streak-inline-days .is-unknown .study-streak-inline-dot{border-style:dashed;background:transparent;}
+.study-streak-inline-days [aria-current="date"] .study-streak-inline-dot{outline:1px solid #799F92;outline-offset:3px;box-shadow:0 0 0 1px #F0F1EF;}
+.weekly-study-streak .study-streak-details-trigger{display:flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:6px;padding:0 2px;background:none;color:#53645C;font:550 11px/1.4 var(--wf-geist,"Geist",system-ui,sans-serif);cursor:pointer;}
+.study-streak-details-trigger>span{text-decoration:underline;text-decoration-color:#B6C1BB;text-underline-offset:3px;}
+.study-streak-details-trigger:hover>span{color:#163C63;text-decoration-color:currentColor;}
+.study-streak-details-trigger small{font-size:8px;letter-spacing:.07em;color:#718076;}
+@media(max-width:360px){.study-streak-inline{width:270px;}.study-streak-inline-days{gap:6px;}.study-streak-inline-dot{width:30px;height:30px;}}

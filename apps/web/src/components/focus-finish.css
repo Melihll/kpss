@@ -1,0 +1,54 @@
+.product-dialog.focus-finish-dialog {
+  width: min(490px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 4vw, 28px);
+  border-color: #e2e6f0;
+  border-radius: 22px;
+  color: #18213b;
+  font-family: Geist, Inter, system-ui, sans-serif;
+}
+.focus-finish-dialog > header { margin-bottom: 2px; }
+.focus-finish-dialog > header h2 { font-size: clamp(21px, 5vw, 25px); font-weight: 700; }
+.focus-finish-dialog > header button { width: 44px; height: 44px; flex: none; }
+.focus-finish-dialog form { display: grid; gap: 16px; }
+.focus-finish-lesson { margin: 0; color: #52617c; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.focus-finish-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 15px; border: 1px solid #e1e9fb; border-radius: 14px; background: #f3f7ff;
+}
+.focus-finish-summary span { display: block; font-size: 12px; color: #515b75; }
+.focus-finish-summary > div strong { display: block; font-size: clamp(29px, 8vw, 36px); line-height: 1.12; color: #203b65; font-variant-numeric: tabular-nums; }
+.focus-finish-summary svg { flex: none; color: #5576a4; }
+.focus-finish-dialog fieldset { padding: 0; margin: 0; min-width: 0; border: 0; }
+.focus-finish-dialog legend { margin-bottom: 6px; padding: 0; font-size: 13px; font-weight: 650; }
+.focus-finish-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.focus-finish-video-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.focus-finish-options label {
+  min-height: 44px; display: flex; flex-direction: row; align-items: center; gap: 6px;
+  padding: 6px 8px; border: 1px solid #dfe3ec; border-radius: 9px;
+  color: #25304a; font-size: 12px; line-height: 1.25; cursor: pointer;
+}
+.focus-finish-options label:has(:checked) { border-color: #819bd8; background: #edf3ff; }
+.focus-finish-options label:has(:focus-visible) { outline: 2px solid #3764c7; outline-offset: 2px; }
+.focus-finish-options label:has(:disabled) { opacity: .64; cursor: default; }
+.focus-finish-options input[type="radio"] { width: 15px; height: 15px; min-height: 0; flex: none; margin: 0; accent-color: #4d50b4; }
+.focus-finish-field { display: grid; gap: 4px; color: #3f4b66; font-size: 12px; font-weight: 550; }
+.focus-finish-field input, .focus-finish-field select { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+.focus-finish-dialog fieldset > .focus-finish-field, .focus-finish-position { margin-top: 8px; }
+.focus-finish-position { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.focus-finish-book { border-block: 1px solid #e8ecf5; }
+.focus-finish-book summary { min-height: 44px; padding-block: 10px; align-content: center; font-size: 13px; font-weight: 650; cursor: pointer; }
+.focus-finish-book summary small { float: right; margin-left: 8px; color: #5b6980; font-weight: 500; }
+.focus-finish-book fieldset { display: grid; padding: 0 0 12px; gap: 8px; }
+.focus-finish-dialog fieldset p, .focus-finish-book p, .focus-finish-error { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
+.focus-finish-link { border: 0; background: transparent; color: #363c9e; text-decoration: underline; min-height: 44px; }
+.focus-finish-error { color: #9d2440; }
+.focus-finish-dialog footer { display: flex; }
+.focus-finish-save {
+  width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px;
+  background: #2861cf; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.focus-finish-save:hover:not(:disabled) { background: #1e4eaf; }
+.focus-finish-save:disabled { opacity: .7; cursor: wait; }
+.focus-finish-notice { gap: 8px; font-size: 13px; background: #edf8f0; border: 1px solid #c0e0cd; color: #235944; }
+.focus-finish-notice button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }

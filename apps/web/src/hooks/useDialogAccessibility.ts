@@ -6,6 +6,7 @@ const FOCUSABLE_SELECTOR = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "summary",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
@@ -46,7 +47,11 @@ export function useDialogAccessibility<T extends HTMLElement>(
 
       const focusable = Array.from(
         dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((element) => !element.hidden && element.getAttribute("aria-hidden") !== "true");
+      ).filter((element) => {
+        if (element.hidden || element.getAttribute("aria-hidden") === "true" || element.tabIndex < 0) return false;
+        const closed = element.closest("details:not([open])");
+        return !closed || closed.querySelector(":scope > summary") === element;
+      });
       if (focusable.length === 0) {
         event.preventDefault();
         dialogRef.current.focus({ preventScroll: true });

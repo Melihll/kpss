@@ -656,6 +656,7 @@ export function VideoPlayerPanel({
               aria-pressed={active}
               disabled={locked || !libraryMatches || !playableCatalogVideo(video)}
               onClick={() => {
+                if (active) return;
                 setVerifiedVideoId(null);
                 setProgress(null);
                 setSelectedVideoId(video.id);

@@ -1,0 +1,26 @@
+/* Color/depth and bounded micro-motion only; no layout or dashboard overrides. */
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent) {background:linear-gradient(116deg,#F6F5EF,#EEF1ED 65%,#E6EDEB);box-shadow:0 14px 28px #163c6312,inset 0 1px 0 #ffffffb0;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent) .v5-feature-details :is(h2,dd) {color:#163C63;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent)>.today-study-details--accent>.main-card-topics {background:linear-gradient(135deg,#DBE6E5,#E5ECE5);box-shadow:inset 0 1px 0 #ffffff80;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent)>.today-study-details--accent>.main-card-position {background:linear-gradient(135deg,#E5ECED,#EDF1EC);box-shadow:inset 0 1px 0 #ffffff90,0 4px 12px #163c6306;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent) .today-study-details--accent :is(h3,.book-location-note,.book-location-scale) {color:#49616D;}
+.product-shell.product-v5.today-v5 .today-v42-overview .v5-workspace-shell .production-workspace.focus-now-card:has(>.today-study-details--accent) .today-study-details--accent :is(.study-topic-list,.book-location-value strong) {color:#163C63;}
+.today-study-details--accent .book-location-rail {height:2px;background:linear-gradient(90deg,#9FB5C5,#C2CFD1);border-radius:2px;}
+.today-study-details--accent .book-location-marker {width:9px;height:9px;background:#287DCE;box-shadow:0 0 0 3px #EDF1EC,0 0 0 4px #287dce45;transition:left 850ms cubic-bezier(.2,.7,.2,1),opacity 200ms ease;}
+.today-study-details--accent .book-location-marker[data-arrived]::after {content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid #287DCE;box-shadow:0 0 8px #287dce55;pointer-events:none;animation:study-location-arrival 500ms ease-out 1 both;}
+@keyframes study-location-arrival {from {opacity:.8;transform:scale(.6);}to {opacity:0;transform:scale(1.7);}}
+.today-study-details--accent .book-location-scale {font-size:10px;}
+.forecast-finish {display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px 8px;flex:1;min-width:0;opacity:0;transform:translateY(4px);transition:opacity 350ms ease,transform 450ms ease;}
+.forecast-finish[data-shown] {opacity:1;transform:none;}
+.forecast-finish>svg {color:#287DCE;align-self:center;}
+.forecast-finish .study-estimate-date time {font-size:15px;font-weight:600;color:#163C63;}
+.forecast-finish .study-estimate-date>span {color:#49616D;}
+.forecast-finish .study-detail-note {grid-column:1/-1;}
+.today-study-details--accent .book-location-rail[data-motion="reduced"] .book-location-marker {transition:none;}
+.today-study-details--accent .book-location-rail[data-motion="reduced"] .book-location-marker::after {animation:none;opacity:0;}
+.forecast-finish[data-motion="reduced"] {transition:none;opacity:1;transform:none;}
+@media(prefers-reduced-motion:reduce) {
+ .today-study-details--accent .book-location-marker {transition:none;}
+ .today-study-details--accent .book-location-marker::after {animation:none;opacity:0;}
+ .forecast-finish {transition:none;opacity:1;transform:none;}
+}

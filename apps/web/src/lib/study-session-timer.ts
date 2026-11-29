@@ -5,7 +5,7 @@ export interface ActiveStudyElapsedInput {
   openBreakStartedAt?: string | null;
 }
 
-export function activeStudyElapsedMinutes({
+export function activeStudyElapsedSeconds({
   startedAt,
   nowMs,
   closedBreakSeconds = 0,
@@ -33,5 +33,13 @@ export function activeStudyElapsedMinutes({
     wallSeconds - safeClosedBreakSeconds - openBreakSeconds,
   );
 
-  return Math.floor(effectiveSeconds / 60);
+  return Math.floor(effectiveSeconds);
+}
+
+export function activeStudyElapsedMinutes(input: ActiveStudyElapsedInput): number {
+  return Math.floor(activeStudyElapsedSeconds(input) / 60);
+}
+
+export function studyTimerLabel(seconds: number): string {
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }

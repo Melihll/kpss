@@ -4,14 +4,6 @@ import {
   generateWeeklyReport,
   localDayRange,
 } from "../_shared/pilot.ts";
-import {
-  dailyCoachCard,
-  formatDailyCoachMessage,
-  TELEGRAM_BUTTON_LABELS,
-  weeklyReportPresentation,
-  weeklyStartPresentation,
-} from "../_shared/telegram-coach.ts";
-import { cardDelivery, deliverTelegram, textDelivery } from "../_shared/telegram-transport.ts";
 import { ensureP48WeekPlanForService } from "../_shared/p48-week.ts";
 import { prepareDailyPlanNotification } from "../_shared/scheduler-plan.ts";
 
@@ -38,59 +30,25 @@ Deno.serve(async (request) => {
 
   for (const action of claimed.data ?? []) {
     try {
-      const identity = await admin.from("messaging_identities").select("external_chat_id")
-        .eq("user_id", action.user_id).eq("provider", "telegram").maybeSingle();
-      if (identity.error) throw identity.error;
       const profile = await admin.from("exam_profiles").select("*").eq("id", action.exam_profile_id)
         .eq("user_id", action.user_id).eq("status", "active").maybeSingle();
       if (profile.error) throw profile.error;
       if (!profile.data) throw new Error("NO_ACTIVE_EXAM_PROFILE");
-      let result: Record<string, unknown> = { actionType: action.action_type, notification: "skipped_not_linked" };
+      let result: Record<string, unknown> = { actionType: action.action_type };
 
       if (action.action_type === "daily_plan") {
         const prepared = await prepareDailyPlanNotification({
           ensurePlan: () => ensureP48WeekPlanForService(admin, action.user_id, profile.data, action.payload.localDate),
           buildSummary: () => buildDailyPlanSummary(admin, action.user_id, profile.data, action.payload.localDate),
         });
-        const summary = prepared.summary;
-        result = { ...result, summary, replan: prepared.replan };
-        if (identity.data?.external_chat_id) {
-          const range = localDayRange(action.payload.localDate);
-          const manualView = await admin.from("recommendation_events").select("id", { count: "exact", head: true })
-            .eq("user_id", action.user_id)
-            .eq("exam_profile_id", action.exam_profile_id)
-            .eq("event_type", "daily_plan")
-            .eq("channel", "telegram")
-            .gte("created_at", range.startUtc)
-            .lt("created_at", range.endUtc);
-          if (manualView.error) throw manualView.error;
-          if ((manualView.count ?? 0) > 0) {
-            result = { ...result, notification: "suppressed_manual_view" };
-          } else {
-            const reserved = await admin.rpc("reserve_scheduled_action_notification", { p_action_id: action.id });
-            if (reserved.error) throw reserved.error;
-            if (reserved.data) {
-              const recommendation = summary.recommendation;
-              const primaryButton = recommendation?.needsResult
-                ? { text: "Sonuç Gir", callback_data: `result_begin:${recommendation.taskId}` }
-                : { text: TELEGRAM_BUTTON_LABELS.start, callback_data: "now" };
-              const buttons = [[primaryButton], [{ text: TELEGRAM_BUTTON_LABELS.today, callback_data: "today" }, { text: TELEGRAM_BUTTON_LABELS.lowTime, callback_data: "special_less" }]];
-              const weeklyStart = new Date(`${action.payload.localDate}T12:00:00Z`).getUTCDay() === 1;
-              const presentation = weeklyStart ? weeklyStartPresentation(summary) : { text: formatDailyCoachMessage(summary), card: dailyCoachCard(summary) };
-              const outbound = await deliverTelegram(summary.plan
-                ? cardDelivery(identity.data.external_chat_id, presentation.card, presentation.text, buttons)
-                : textDelivery(identity.data.external_chat_id, presentation.text, [[{ text: TELEGRAM_BUTTON_LABELS.today, callback_data: "today" }]]));
-              result = { ...result, notification: "sent", outbound };
-            } else result = { ...result, notification: "deduplicated" };
-          }
-        }
+        result = { ...result, summary: prepared.summary, replan: prepared.replan };
       } else if (action.action_type === "data_gap_check") {
         const range = localDayRange(action.payload.gapDate);
         const sessions = await admin.from("study_sessions").select("id", { count: "exact", head: true })
           .eq("user_id", action.user_id).eq("exam_profile_id", action.exam_profile_id).eq("status", "completed")
           .gte("started_at", range.startUtc).lt("started_at", range.endUtc);
         if (sessions.error) throw sessions.error;
-        if ((sessions.count ?? 0) > 0) result = { ...result, gap: false, notification: "not_needed" };
+        if ((sessions.count ?? 0) > 0) result = { ...result, gap: false };
         else {
           const upserted = await admin.from("data_gap_events").upsert({
             user_id: action.user_id, exam_profile_id: action.exam_profile_id, gap_date: action.payload.gapDate,
@@ -101,37 +59,10 @@ Deno.serve(async (request) => {
             .eq("gap_date", action.payload.gapDate).eq("gap_type", "missing_study_confirmation").single();
           if (event.error) throw event.error;
           result = { ...result, gap: true, dataGapEventId: event.data.id };
-          if (identity.data?.external_chat_id && event.data.status === "open") {
-            const reserved = await admin.from("data_gap_events").update({ notified_at: new Date().toISOString() })
-              .eq("id", event.data.id).eq("user_id", action.user_id).is("notified_at", null).select("id").maybeSingle();
-            if (reserved.error) throw reserved.error;
-            if (reserved.data) {
-              const outbound = await deliverTelegram(textDelivery(identity.data.external_chat_id,
-                "Dün için çalışma kaydı görünmüyor. Çalıştıysan ekleyebilirsin.", [[
-                  { text: "Çalışmadım", callback_data: `gap_no_study:${event.data.id}` },
-                  { text: "Çalışma ekle", callback_data: `gap_add_study:${event.data.id}` },
-                ]]));
-              result = { ...result, notification: "sent", outbound };
-            } else result = { ...result, notification: "deduplicated" };
-          }
         }
       } else if (action.action_type === "weekly_report") {
         const report = await generateWeeklyReport(admin, action.user_id, profile.data, action.payload.weekStartDate);
         result = { ...result, report };
-        if (identity.data?.external_chat_id) {
-          const reserved = await admin.rpc("reserve_scheduled_action_notification", { p_action_id: action.id });
-          if (reserved.error) throw reserved.error;
-          if (reserved.data) {
-            const presentation = weeklyReportPresentation(report);
-            result = { ...result, notification: "sent", outbound: await deliverTelegram(cardDelivery(
-              identity.data.external_chat_id,
-              presentation.card,
-              presentation.text,
-              [[{ text: TELEGRAM_BUTTON_LABELS.today, callback_data: "today" }], [{ text: "Dikkat Konusunu Çalış", callback_data: "revisions" }]],
-            )) };
-          }
-          else result = { ...result, notification: "deduplicated" };
-        }
       }
 
       const completed = await admin.rpc("complete_scheduled_action", { p_action_id: action.id, p_result: result });

@@ -29,7 +29,7 @@ export function LoginPage() {
 
   return <main className="auth-shell">
     <section className="auth-card">
-      <div className="auth-brand-inline"><img src="/brand/kpss-kocu-logo.svg" width={728} height={304} alt="KPSS Koçu" /></div>
+      <div className="auth-brand-inline"><img src="/brand/kpss-kocum-logo.webp" width={768} height={178} alt="KPSS Koçum" /></div>
       <h1>Tekrar hoş geldin.</h1>
       <form onSubmit={handleSubmit}>
         <label>E-posta<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="ornek@mail.com" /></label>

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
-import { ResourceDetailDrawer, type ResourceDetailTab } from "../components/ResourceDetailDrawer";
+import { ResourceInspectionDrawer } from "../components/ResourceInspectionDrawer";
+import { ResourceIdentityForm } from "../components/ResourceManagement";
 import { callAppApi } from "../lib/app-api";
 import { resourceProgressPercent, type ResourcePageProgress, type ResourceProgressResponse } from "../lib/resource-progress-ui";
 import { useRoadmap } from "../hooks/useRoadmap";
@@ -9,6 +10,8 @@ import { useResourceDiscovery } from "../hooks/useResourceDiscovery";
 import { dateLabel, isoToday, RESOURCE_TYPE_LABELS, type ResourceForecast } from "../lib/roadmap";
 import { taskMaterialResourceId } from "../lib/today-material-actions";
 import { mergeDiscoveredResources } from "../lib/resource-discovery";
+import { inspectPageResponse } from "../lib/resource-inspection";
+import "./resources-v5.css";
 
 type ResourceState = "active" | "priority" | "queued" | "completed" | "waiting";
 
@@ -30,7 +33,7 @@ function resourceState(resource: ResourceForecast, index: number, currentIndex: 
 
 export function ResourcesPage() {
   const { data, loading: roadmapLoading, error: roadmapError, retry: retryRoadmap } = useRoadmap();
-  const { resources: discoveredResources, loading: discoveryLoading, error: discoveryError, retry: retryDiscovery } = useResourceDiscovery();
+  const { resources: discoveredResources, scope: managementScope, loading: discoveryLoading, error: discoveryError, retry: retryDiscovery } = useResourceDiscovery();
   const subjects = useMemo(
     () => mergeDiscoveredResources(data?.subjectForecasts ?? [], discoveredResources),
     [data, discoveredResources],
@@ -44,11 +47,25 @@ export function ResourcesPage() {
   const [changingSubject, setChangingSubject] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const [pageProgressByResource, setPageProgressByResource] = useState<Record<string, ResourcePageProgress>>({});
+  const [materialRevision, setMaterialRevision] = useState(0);
   const [detailResource, setDetailResource] = useState<ResourceForecast | null>(null);
-  const [detailTab, setDetailTab] = useState<ResourceDetailTab>("page");
+  const [detailTab, setDetailTab] = useState<"page" | "video" | "progress">("page");
+  const [createFor, setCreateFor] = useState("");
+  const [manageNotice, setManageNotice] = useState("");
+  const managementKey = managementScope ? `${managementScope.userId}/${managementScope.profileId}` : "";
   const transitionTimer = useRef<number | null>(null);
   const selectorRef = useRef<HTMLDivElement>(null);
   const subjectButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const createButton = useRef<HTMLButtonElement>(null);
+  function closeCreate() {
+    setCreateFor("");
+    requestAnimationFrame(() => createButton.current?.focus());
+  }
+  useEffect(() => {
+    const refresh = () => setMaterialRevision(value => value + 1);
+    window.addEventListener('kpss:material-changed', refresh);
+    return () => window.removeEventListener('kpss:material-changed', refresh);
+  }, []);
 
   useEffect(() => {
     if (!subjects.length) return;
@@ -85,6 +102,8 @@ export function ResourcesPage() {
   }, [selectedIndex]);
 
   const subject = subjects.find((item) => item.subjectId === displayedSubjectId) ?? subjects[0];
+  const detailSubject = subjects.find(item => item.resources.some(resource => resource.resourceId === detailResource?.resourceId));
+  const liveDetailResource = detailSubject?.resources.find(resource => resource.resourceId === detailResource?.resourceId);
   const currentIndex = subject?.resources.findIndex((resource) => !pageProgressByResource[resource.resourceId]?.completed) ?? -1;
 
   useEffect(() => {
@@ -95,7 +114,7 @@ export function ResourcesPage() {
     void Promise.all(resources.map(async (resource) => {
       try {
         const payload = await callAppApi<ResourceProgressResponse>(`/resources/${resource.resourceId}/progress`);
-        return payload.progress;
+        return inspectPageResponse(payload, resource.resourceId);
       } catch {
         return null;
       }
@@ -113,7 +132,7 @@ export function ResourcesPage() {
     return () => {
       cancelled = true;
     };
-  }, [displayedSubjectId, subjects]);
+  }, [displayedSubjectId, subjects, materialRevision]);
 
   function selectSubject(nextId: string) {
     if (nextId === subjectId) return;
@@ -146,7 +165,12 @@ export function ResourcesPage() {
   }
 
   return <section className="resources-page page-frame">
-    <header className="page-header compact-header resources-header"><div><span className="page-eyebrow">Kaynaklar</span><h1>Kaynaklarım</h1><p>KPSS P48 çalışma havuzu</p></div><div className="resource-total"><strong>{loading ? "—" : resourceCount}</strong><span>kaynak</span></div></header>
+    <header className="page-header compact-header resources-header"><div><span className="page-eyebrow">Kaynaklar</span><h1>Kaynaklarım</h1><p>KPSS P48 çalışma havuzu</p></div><div className="resource-management-header"><div className="resource-total"><strong>{loading ? "—" : resourceCount}</strong><span>kaynak</span></div>{managementScope && <button ref={createButton} className="rdi-button" type="button" aria-expanded={createFor === managementKey} onClick={() => { setManageNotice(""); setCreateFor(createFor === managementKey ? "" : managementKey); }}>Kaynak ekle</button>}</div></header>
+    {managementScope && createFor === managementKey && <ResourceIdentityForm key={managementKey} scope={managementScope} initialSubjectId={subjectId} onCancel={closeCreate} onCreated={nextSubject => {
+      closeCreate(); setManageNotice("Kaynak eklendi.");
+      void retryDiscovery().then(() => { setSubjectId(nextSubject); setDisplayedSubjectId(nextSubject); });
+    }} />}
+    {manageNotice && <p className="resource-management-notice" role="status">{manageNotice}</p>}
     {error && <div className="inline-state error" role="alert"><span>Kaynaklar yüklenemedi.</span><button type="button" onClick={() => void Promise.all([retryRoadmap(), retryDiscovery()])}>Tekrar Dene</button></div>}
     {loading ? <div className="resource-page-skeleton page-skeleton"><span /><div /><div /></div> : subjects.length ? <>
       <div className="subject-selector" ref={selectorRef} role="tablist" aria-label="Dersler">
@@ -176,46 +200,61 @@ export function ResourcesPage() {
           const pageProgress = pageProgressByResource[resource.resourceId] ?? null;
           const state = resourceState(resource, index, currentIndex, pageProgress);
           const progress = resourceProgressPercent(resource.progressPercent,resource.completed,pageProgress);
-          const resumeTask = data?.currentWeek?.tasks.find((task) => task.planned_date === isoToday() && !["completed", "cancelled"].includes(task.status) && taskMaterialResourceId(task) === resource.resourceId);
+          const resumeTask = data?.currentWeek?.tasks.find((task) => task.planned_date === isoToday() && ["planned", "ready", "in_progress", "partially_completed", "rescheduled"].includes(task.status) && taskMaterialResourceId(task) === resource.resourceId);
+          const planUrl = managementScope ? `/first-plan?mode=weekly&profileId=${managementScope.profileId}&resource=${resource.resourceId}` : "/week";
           return <article className={`library-resource-row is-${state}`} style={{ "--resource-row-delay": `${index * 32}ms` } as CSSProperties} key={resource.resourceId}>
-            <span className="resource-sequence" aria-hidden="true">{state === "completed" ? <Icon name="check" weight="bold" /> : String(index + 1).padStart(2, "0")}</span>
-            <div className="resource-primary"><div className="resource-kicker"><span>{STATE_LABELS[state]}</span><i aria-hidden="true">·</i><small>{RESOURCE_TYPE_LABELS[resource.resourceType ?? ""] ?? "Kaynak"}</small></div><strong>{resource.resourceName}</strong><small>{resource.publisher || "Yayıncı bilgisi yok"}</small></div>
-            <div className={`library-progress ${(progress ?? 0) > 0 ? "has-progress" : "zero-progress"}`} aria-label={pageProgress ? `Sayfa ilerlemesi yüzde ${progress}` : "Materyal ilerlemesi bilinmiyor"}>
-              {progress === null ? <span>Materyal ilerlemesi için kaynağı aç</span> : progress > 0 ? <><div><i style={{ width: `${progress}%` }} /></div><strong>%{progress}</strong></> : <span>Henüz başlanmadı</span>}
+            <span className="resource-sequence" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <div className="resource-primary"><div className="resource-kicker"><span>{state === "completed" && pageProgress ? "Son sayfada" : STATE_LABELS[state]}</span><i aria-hidden="true">·</i><small>{RESOURCE_TYPE_LABELS[resource.resourceType ?? ""] ?? "Kaynak"}</small></div><strong>{resource.resourceName}</strong><small>{resource.publisher || "Yayıncı bilgisi yok"}</small></div>
+            <div className={`library-progress ${(progress ?? 0) > 0 ? "has-progress" : "zero-progress"}`} aria-label={pageProgress ? `Son kaydedilen konum: ${pageProgress.currentPage} / ${pageProgress.totalPages} sayfa` : "Materyal ilerlemesi bilinmiyor"}>
+              {progress === null ? <span>{resource.resourceType === "video_course" ? "Video ilerlemesi için kaynağı aç" : "Materyal ilerlemesi için kaynağı aç"}</span> : <><span>Son kaydedilen konum</span><strong>{pageProgress!.currentPage}. sayfa</strong><div aria-hidden="true"><i style={{ width: `${progress}%` }} /></div></>}
               {pageProgress && <small>{pageProgress.currentPage} / {pageProgress.totalPages} sayfa</small>}
             </div>
             <div className="library-finish">
               <span>Tahmini çalışma bitişi</span>
-              <strong>{pageProgress?.completed ? "Tamamlandı" : resource.forecastFinishDate ? finishDateLabel(resource.forecastFinishDate) : "Sınava kadar"}</strong>
+              <strong>{resource.forecastFinishDate ? finishDateLabel(resource.forecastFinishDate) : "Henüz hesaplanamıyor"}</strong>
+            </div>
               <div className="resource-material-actions">
-                <Link className="resource-continue-link" to={resumeTask ? `/?task=${resumeTask.id}` : `/week?resource=${resource.resourceId}`}>{resumeTask ? "Çalışmaya dön →" : "Görev planla →"}</Link>
+                <Link className="resource-continue-link" to={resumeTask ? `/?task=${resumeTask.id}` : planUrl}>{resumeTask ? "Çalışmaya dön →" : "Görev planla →"}</Link>
                 <button
                   className="resource-page-progress-button"
                   type="button"
                   onClick={() => { setDetailTab("page"); setDetailResource(resource); }}
                 >
-                  {pageProgress ? "Sayfayı güncelle" : "Sayfa takibi"}
+                  Kaynağı düzenle
                 </button>
                 <button
                   className="resource-video-button"
                   type="button"
                   onClick={() => { setDetailTab("video"); setDetailResource(resource); }}
                 >
-                  Video izle
+                  Playlistler
                 </button>
+                <button className="resource-page-progress-button" type="button"
+                  onClick={() => { setDetailTab("progress"); setDetailResource(resource); }}>Kaldığım yer</button>
               </div>
-            </div>
           </article>;
         })}</div> : <div className="plain-empty">Bu ders için henüz kaynak eklenmedi.</div>}
       </section>
     </> : <div className="plain-empty">Henüz kaynak eklenmedi.</div>}
-    <ResourceDetailDrawer
-      resource={detailResource}
-      pageProgress={detailResource ? pageProgressByResource[detailResource.resourceId] ?? null : null}
+    <ResourceInspectionDrawer
+      resource={liveDetailResource ?? detailResource}
+      subjectName={detailSubject?.subjectName}
+      subjectWeeklyMinutes={detailSubject?.weeklyMinutes}
       initialTab={detailTab}
       onClose={() => setDetailResource(null)}
-      onPageSaved={(progress) => {
-        setPageProgressByResource((current) => ({ ...current, [progress.resourceId]: progress }));
+      managementScope={managementScope ?? undefined}
+      onMaterialChanged={() => {
+        window.dispatchEvent(new Event("kpss:material-changed"));
+        void retryRoadmap();
+      }}
+      onResourceCopied={(nextSubject) => {
+        setDetailResource(null);
+        setManageNotice("Kaynak seçtiğin derse eklendi.");
+        void retryDiscovery().then(() => { setSubjectId(nextSubject); setDisplayedSubjectId(nextSubject); });
+      }}
+      onResourceEdited={(id, identity) => {
+        setDetailResource(current => current?.resourceId === id ? { ...current, resourceName: identity.name, publisher: identity.publisher } : current);
+        void retryDiscovery();
       }}
     />
   </section>;

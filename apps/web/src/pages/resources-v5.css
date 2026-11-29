@@ -1,0 +1,103 @@
+/* Resources-only corrections. Original subject selector and row motions stay in styles.css. */
+.product-v5:has(.resources-page) { background: #f7f7f5; }
+.product-v5:has(.resources-page) > :is(.v5-blue-waves, .v5-atmosphere-pending) { display: none; }
+.product-v5:not(.today-v5) > .route-stage:has(.resources-page) {
+  width: min(1320px, 100%); margin-top: 0; border: 0; border-radius: 0; background: transparent;
+}
+.resources-page, .resources-library-detail {
+  --text: #111113; --text-secondary: #71717a; --text-tertiary: #a1a1aa;
+  --border: #e5e5e3; --border-strong: #d4d4d1; --primary: #4f46e5;
+  --primary-soft: #eef0ff; --surface: #fff; --success: #229167;
+  color: var(--text); font-family: "KPSS Preview Geist", "Geist", Inter, system-ui, sans-serif;
+}
+.resources-page { max-width: none; min-width: 0; }
+.resource-management-header { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.resource-management-form { max-width: 680px; margin: 12px 0 18px; padding: 14px; border: 1px solid #e5e5e3; border-radius: 10px; background: #fff; }
+.resource-management-notice { margin: 8px 0 12px; color: #176548; font-size: 13px; }
+.resource-management-action { margin: 12px 0 16px; }
+.rdi-playlist-sync { padding: 0 16px 12px; }
+.rdi-playlist-sync [role="alert"] { margin-top: 6px; font-size: 12px; }
+.resource-management-form [role="alert"], .rdi-playlist-sync [role="alert"] { color: #a62732; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .resource-management-header { flex-direction: column; align-items: flex-end; }
+  .resource-management-form { grid-template-columns: minmax(0, 1fr); }
+  .resource-management-form :is(input, select) { font-size: 16px; }
+}
+.resources-demo-notice { margin: 0 0 12px; font-size: 11px; color: #71717a; }
+.resources-page .library-resource-row {
+  grid-template-columns: 32px minmax(220px, 1.4fr) minmax(155px, .8fr) minmax(160px, .85fr);
+  gap: 8px 14px; min-height: 112px; padding-block: 14px;
+}
+.resources-page .resource-sequence { grid-column: 1; grid-row: 1 / 3; }
+.resources-page .resource-primary { grid-column: 2; grid-row: 1 / 3; }
+.resources-page .resource-primary > :is(strong, small) {
+  overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere;
+}
+.resources-page .resource-primary > strong { line-height: 1.45; }
+.resources-page .library-progress { grid-column: 3; grid-row: 1 / 3; }
+.resources-page .library-progress.has-progress { display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.resources-page .library-progress > span { color: var(--text-secondary); font-size: .68rem; }
+.resources-page .library-progress > strong { font-size: .85rem; font-weight: 550; }
+.resources-page .library-progress > div { width: 100%; max-width: 175px; height: 4px; margin-block: 5px 1px; }
+.resources-page .library-progress > small { margin: 0; font-size: .65rem; white-space: normal; }
+.resources-page .library-finish { grid-column: 4; grid-row: 1; align-items: flex-start; min-width: 0; gap: 3px; }
+.resources-page .library-finish > span { font-size: .66rem; }
+.resources-page .library-finish > strong { margin: 0; font-size: .78rem; white-space: normal; }
+.resources-page .resource-material-actions { grid-column: 4; grid-row: 2; justify-content: flex-start; gap: 4px 8px; min-width: 0; }
+.resources-page .resource-continue-link { flex-basis: 100%; margin: 0; font-size: .72rem; }
+.resources-page .resource-material-actions > button {
+  min-height: 36px; margin: 0; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px;
+  background: transparent; color: #55555a; font: inherit; font-size: .68rem; cursor: pointer;
+}
+.resources-page .resource-material-actions > button:is(:hover, :focus-visible) { color: var(--primary); background: #eef0ff; }
+.resources-page .resource-material-actions > :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Library entry alone uses a viewport portal; other material entry points are unchanged. */
+.resources-library-detail { box-sizing: border-box; max-width: calc(100vw - 24px); }
+.resources-library-detail .resource-detail-header { flex: 0 0 auto; align-items: flex-start; }
+.resources-library-detail .resource-detail-header h2 { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.4; }
+.resources-library-detail .resource-detail-header > button { width: 44px; height: 44px; }
+.resources-library-detail :is(.resource-detail-header, .resource-detail-tabs, .resource-detail-body, .resource-detail-page, .resource-detail-video, label) { min-width: 0; box-sizing: border-box; }
+.resources-library-detail .resource-detail-tabs { flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.resources-library-detail .resource-detail-tabs :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
+.resources-library-detail .resource-detail-body { overflow-x: hidden; overscroll-behavior: contain; }
+.resources-library-detail .resource-progress-panel input { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.resources-library-detail .resource-progress-current strong { white-space: normal; overflow-wrap: anywhere; }
+.resources-library-detail .resource-progress-panel footer button { min-height: 44px; white-space: normal; }
+.resources-library-detail :is(p, small) { overflow-wrap: anywhere; }
+body:has(> .resources-library-detail) .v5-bottom-nav { display: none; }
+
+@media (max-width: 900px) {
+  .resources-page .library-resource-row { grid-template-columns: 32px minmax(0, 1fr) minmax(160px, .75fr); }
+  .resources-page .resource-primary { grid-column: 2; grid-row: 1; }
+  .resources-page .library-progress { grid-column: 2; grid-row: 2; }
+  .resources-page .library-finish { grid-column: 3; grid-row: 1; }
+  .resources-page .resource-material-actions { grid-column: 3; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .product-v5:not(.today-v5) > .route-stage:has(.resources-page) { padding: 24px 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
+  .resources-page .library-resource-row { grid-template-columns: 30px minmax(0, 1fr); gap: 9px 12px; padding: 15px 0; }
+  .resources-page .resource-sequence { grid-column: 1; grid-row: 1 / 5; align-self: start; margin-top: 5px; }
+  .resources-page .resource-primary { grid-column: 2; grid-row: 1; }
+  .resources-page .resource-primary > strong { font-size: .86rem; }
+  .resources-page .library-progress { grid-column: 2; grid-row: 2; }
+  .resources-page .library-progress.has-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; }
+  .resources-page .library-progress.has-progress > :is(div, small) { grid-column: 1 / -1; }
+  .resources-page .library-progress.has-progress > div { max-width: none; }
+  .resources-page .library-finish { grid-column: 2; grid-row: 3; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; }
+  .resources-page .library-finish > span { white-space: nowrap; }
+  .resources-page .library-finish > strong { font-size: .76rem; }
+  .resources-page .resource-material-actions { grid-column: 2; grid-row: 4; gap: 4px 8px; align-items: center; }
+  .resources-page .resource-continue-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .resources-page .resource-material-actions > button { min-height: 44px; flex: 1 1 auto; }
+  .resources-library-detail {
+    inset: 0; width: 100%; max-width: 100%; height: 100dvh; border: 0; border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .resources-library-detail .resource-detail-header { gap: 12px; padding: 16px; }
+  .resources-library-detail .resource-detail-header h2 { font-size: 1rem; }
+  .resources-library-detail .resource-detail-tabs { padding: 12px 16px; }
+  .resources-library-detail :is(.resource-detail-page, .resource-detail-video) { padding: 18px 16px 28px; }
+  .resources-library-detail .resource-progress-panel input { font-size: 16px; }
+  .resources-library-detail .resource-progress-panel footer button { width: 100%; }
+}

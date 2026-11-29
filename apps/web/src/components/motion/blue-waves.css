@@ -1,0 +1,16 @@
+/* Fixed backdrop never participates in layout or pointer/keyboard interaction. */
+.product-v5>.v5-blue-waves { position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#f5f5f5;contain:strict; }
+.v5-blue-waves canvas { pointer-events:none; }
+.v5-blue-waves canvas[data-blue-status="lost"],.v5-blue-waves canvas[data-blue-status="unavailable"] { visibility:hidden; }
+/* One feathered daylight field joins the navbar and header. No text-sized tiles,
+   backdrop blur, animated filter, or opaque countdown panel. */
+.v5-blue-waves::after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#eaf5fdf0 0,#eaf5fdcc 110px,#eaf5fdcc 360px,#eaf5fd4d 500px,#eaf5fd00 640px); }
+.product-shell.product-v5 .application-nav { background:transparent;backdrop-filter:none; }
+.today-v5 .today-page .today-header-side { background:none;border-radius:0;box-shadow:none; }
+.today-v5 .today-page .today-page-header :is(h1,.today-subtitle) { background:none;box-shadow:none;border-radius:0; }
+.today-v5 .today-page :is(.today-subtitle,.exam-count-label) { color:#36536b; }
+@media(prefers-reduced-motion:no-preference) { .today-v5:not(.today-motion-off) .today-page .v5-date em { background-image:linear-gradient(105deg,#236a9b,#2d7f9c,#225c94,#2a769a); } }
+/* Existing lower-page reading surfaces are outside the header refinement. */
+.today-v5 .today-page .section-bar h2 { width:fit-content;max-width:100%;background:#ffffffe6;border-radius:5px;box-shadow:0 0 0 5px #ffffffe6; }
+.today-v5 .today-page :is(.today-order-note,.today-secondary-summary,.first-plan-links) { background:#ffffffe6;border-radius:8px;box-shadow:0 0 0 6px #ffffffe6; }
+@media(max-width:600px) { .v5-blue-waves::after { background:linear-gradient(180deg,#eaf5fdf0 0,#eaf5fdcc 110px,#eaf5fdcc 410px,#eaf5fd4d 550px,#eaf5fd00 690px); } }

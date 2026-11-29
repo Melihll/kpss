@@ -77,7 +77,6 @@ export function ExecutionPanel() {
   const [correction, setCorrection] = useState<CorrectionDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [link, setLink] = useState<string | null>(null);
   const [retroTaskId, setRetroTaskId] = useState("");
   const [retroIntent, setRetroIntent] = useState<"" | "extra" | "replace_planned_task">("");
   const [substitutionPreview, setSubstitutionPreview] = useState<SubstitutionPreview | null>(null);
@@ -281,7 +280,7 @@ export function ExecutionPanel() {
       </div>
     </article>}
 
-    {durationReview && <SessionDurationReviewDialog {...durationReview} onClose={() => setDurationReview(null)} onSaved={actual => { setError(null); setDurationReview(null); setCompletionNotice(actual ? `${actual} dakika gerçek çalışma kaydedildi.` : "Oturum çalışılmamış olarak kapatıldı; kredi oluşmadı."); void load(); window.dispatchEvent(new Event(EXECUTION_CHANGED_EVENT)); }} />}
+    {durationReview && <SessionDurationReviewDialog {...durationReview} onClose={() => setDurationReview(null)} onSaved={actual => { setDurationReview(null); setCompletionNotice(actual ? `${actual} dakika gerçek çalışma kaydedildi.` : "Oturum çalışılmamış olarak kapatıldı; kredi oluşmadı."); void load(); window.dispatchEvent(new Event(EXECUTION_CHANGED_EVENT)); }} />}
     <PhysicalStudyFinishDialog
       capture={physicalFinishOpen ? active?.physicalCapture ?? null : null}
       busy={busy}
@@ -338,6 +337,5 @@ export function ExecutionPanel() {
       {!summary.recentResults.length && <div className="empty-inline">Henüz test sonucu yok. İlk sonucu girdiğinde burada görünecek.</div>}
     </div>
 
-    <div className="telegram-connect-row"><div><strong>Telegram ile birlikte kullan</strong><span>Web ve Telegram çalışma kayıtların aynı profilde senkron kalır.</span></div><button className="secondary-action" disabled={busy} onClick={() => void act(async () => { const token = await callAppApi<{ url: string }>("/messaging/telegram/link-token", { method: "POST" }); setLink(token.url); })}>Telegram'ı Bağla</button>{link && <a className="telegram-link" href={link}>Bağlantıyı aç →</a>}</div>
   </section>;
 }

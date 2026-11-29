@@ -1,0 +1,12 @@
+.partition-bar{display:flex;flex-direction:row;width:100%;padding:0;margin:0;list-style:none;font-size:12px;}
+.partition-bar-segment{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;}
+.partition-bar-line{width:100%;flex-shrink:0;height:8px;border-radius:999px;background:#91C6A6;}
+.partition-bar--sm .partition-bar-line{height:6px;}.partition-bar--lg .partition-bar-line{height:12px;}
+.partition-bar--secondary .partition-bar-line{background:#BADBC6;}.partition-bar--destructive .partition-bar-line{background:#D3A4A2;}.partition-bar--muted .partition-bar-line{background:#DCE2DF;}.partition-bar--outline .partition-bar-line{background:transparent;border:1px solid #D8DDDA;}
+.partition-bar-caption{display:flex;flex-direction:column;align-items:center;margin-top:8px;line-height:1.4;}
+.partition-bar-caption[data-alignment="left"]{align-items:flex-start;}.partition-bar-caption[data-alignment="right"]{align-items:flex-end;}
+.partition-bar-title{font-weight:600;}.partition-bar-value{font-size:.8em;color:#59646A;}
+/* Saved positions carry no completion/success/failure semantics. */
+.partition-bar--position .partition-bar-line{background:#AAB8BE;}
+.book-location-rail--partitioned .partition-bar--muted .partition-bar-line{background:#DCE2E4;}
+.book-location-rail--partitioned .partition-bar-line{height:10px;}

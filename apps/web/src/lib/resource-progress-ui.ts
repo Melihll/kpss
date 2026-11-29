@@ -37,7 +37,7 @@ export function validateResourcePageForm(input: {
   readonly totalPages: number;
   readonly currentPage: number;
 }): string | null {
-  if (!Number.isInteger(input.totalPages) || input.totalPages <= 0) {
+  if (!Number.isInteger(input.totalPages) || input.totalPages <= 0 || input.totalPages > 2147483647) {
     return "Toplam sayfa sayısı 1 veya daha büyük bir tam sayı olmalı.";
   }
   if (

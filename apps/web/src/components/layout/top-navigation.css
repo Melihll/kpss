@@ -1,4 +1,5 @@
 .application-nav { position: sticky; top: 0; z-index: 35; height: 64px; background: #fff; color: #111113; border-bottom: 1px solid #e5e5e3; font-family: "Geist", Inter, system-ui, sans-serif; transition: box-shadow 180ms ease-out; }
+.today-brand-wordmark, .today-nav-pill { display: none; }
 .application-nav.is-scrolled { box-shadow: 0 6px 18px #11111308; }
 .application-nav-inner { max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 28px; display: grid; grid-template-columns: 180px minmax(0, 1fr) 180px; align-items: center; gap: 24px; }
 .application-brand { display: inline-flex; align-items: center; justify-self: start; flex: 0 0 auto; min-height: 44px; text-decoration: none; color: inherit; }
