@@ -9,11 +9,14 @@
       "Kaynaklar",
       "İlerleme"
     ],
-    "artifactSha256": "29f6cf20a0292f702a86922c7051f5361fd7dd7dde9267debc083646ade95537",
+    "artifactSha256": "09599eab9618e1ee1b2edeb78a3aa398c7b068c042de28bdfb09d4f7d70a5711",
     "previewOnly": [
-      "weekly plan editor draft",
       "Book V1"
-    ]
+    ],
+    "buildFlags": {
+      "VITE_KPSS_WEEK_EDITOR_PREVIEW": "true"
+    },
+    "weeklyEditor": "draft only"
   },
   "migrations": [
     {

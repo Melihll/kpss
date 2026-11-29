@@ -230,7 +230,7 @@ export function WeeklyPlanEditor({ base, ownerId, initialDate, previousDraft, li
     {discard && <div className="week-editor-discard" role="alert"><p>Bu düzenlemedeki değişiklikler silinsin mi?</p><button ref={continueButton} type="button" className="wv-button" onClick={() => setDiscard(false)}>Düzenlemeye dön</button><button type="button" className="wv-button" onClick={onClose}>Değişiklikleri bırak</button></div>}
     <footer className="week-editor-footer">
       <button type="button" className="wv-button" onClick={() => changed || editing ? setDiscard(true) : onClose()}>Vazgeç</button>
-      <button type="button" className="wv-button wv-primary" disabled={!changed || Boolean(editing) || discard} onClick={save}>Haftayı Kaydet</button>
+      <button type="button" className="wv-button wv-primary" disabled={!changed || Boolean(editing) || discard} onClick={save}>Taslağı Sakla</button>
     </footer>
   </section>;
 }
