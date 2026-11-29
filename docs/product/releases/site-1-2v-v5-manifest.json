@@ -9,12 +9,13 @@
       "Kaynaklar",
       "İlerleme"
     ],
-    "artifactSha256": "c4b1fdf097f2bd74ed7ffef063b6e184f7398ef77decc080183ac21bd0de997e",
+    "artifactSha256": "0a7538e709566db09a62ff64a632bbf303b0d308ae0a780c31700d24d5df31b8",
     "previewOnly": [
       "Book V1"
     ],
     "buildFlags": {
-      "VITE_KPSS_WEEK_EDITOR_PREVIEW": "true"
+      "VITE_KPSS_WEEK_EDITOR_PREVIEW": "true",
+      "VITE_KPSS_APP_API_REGION": "ap-south-1"
     },
     "weeklyEditor": {
       "existingWeek": "draft only",

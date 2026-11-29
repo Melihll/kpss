@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { useProductRead, useProductReadScope } from "../hooks/useProductReads";
 
 const LEVEL_NAMES: Record<string, string> = {
   strong: "Güçlü", sufficient: "Yeterli", fragile: "Kırılgan", weak: "Zayıf", critical: "Kritik", unknown: "Yeni",
@@ -13,32 +14,22 @@ interface TopicRow {
   curriculum_nodes: { name: string; subjects: { name: string } | null } | null;
 }
 
-export function TopicPerformancePanel() {
-  const [topics, setTopics] = useState<TopicRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+const NO_TOPICS: TopicRow[] = [];
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const profile = await supabase.from("exam_profiles").select("id").eq("status", "active").maybeSingle();
-    if (profile.error) { setError(true); setLoading(false); return; }
-    if (!profile.data) { setTopics([]); setLoading(false); return; }
+export function TopicPerformancePanel() {
+  const scope = useProductReadScope();
+  const [showAll, setShowAll] = useState(false);
+  const read = useCallback(async () => {
+    if (!scope) return NO_TOPICS;
     const result = await supabase.from("topic_progress")
       .select("curriculum_node_id,mastery_level,state,curriculum_nodes(name,subjects(name))")
-      .eq("exam_profile_id", profile.data.id)
+      .eq("user_id", scope.userId).eq("exam_profile_id", scope.profileId)
       .order("last_practiced_at", { ascending: false, nullsFirst: false });
-    if (result.error) setError(true);
-    else { setTopics((result.data ?? []) as unknown as TopicRow[]); setError(false); }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const refresh = () => void load();
-    window.addEventListener("kpss:execution-changed", refresh);
-    void load();
-    return () => window.removeEventListener("kpss:execution-changed", refresh);
-  }, [load]);
+    if (result.error) throw result.error;
+    return (result.data ?? []) as unknown as TopicRow[];
+  }, [scope]);
+  const { data, loading, error, retry: load } = useProductRead("topic-performance", read);
+  const topics = data ?? NO_TOPICS;
 
   const counts = useMemo(() => ({
     strong: topics.filter((topic) => topic.mastery_level === "strong").length,

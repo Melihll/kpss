@@ -11,17 +11,21 @@ describe("P1-08B Resources page progress UI contract", () => {
     "utf8",
   );
 
-  it("loads real resource page progress and preserves forecast fallback", () => {
-    expect(page).toContain("/progress");
+  it("loads real page progress and keeps time forecasts separate from material progress", () => {
+    expect(page).toContain("useResourcePageMarks");
     expect(page).toContain("pageProgressByResource");
     expect(page).toContain("resource.progressPercent");
-    expect(page).toContain("pageProgress?.progressPercent");
-    expect(page).toContain("Sayfa takibi");
+    expect(page).toContain("resourceProgressPercent(");
+    expect(page).toContain("Materyal ilerlemesi bilinmiyor");
+    expect(page).not.toContain("resource.completed ? 100");
+    expect(page).toContain("Kaldığım yer");
+    expect(page).toContain("<ResourceInspectionDrawer");
+    expect(page).not.toContain("onPageSaved=");
   });
 
-  it("saves only through the resource progress PUT endpoint", () => {
-    expect(drawer).toContain('method: "PUT"');
-    expect(drawer).toContain('`/resources/${resource.resourceId}/progress`');
+  it("preserves the existing workspace writer while the library opens read-only inspection", () => {
+    expect(drawer).toContain('preparePageCheckpoint(resource.resourceId, progress, expectedUserId)');
+    expect(drawer).toContain('savePageCheckpoint(prepared, parsed, pendingCommand.current, expectedUserId)');
     expect(drawer).not.toContain("weekly-plan");
     expect(drawer).not.toContain("recalculate");
     expect(drawer).not.toContain("resource_unit_progress");

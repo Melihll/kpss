@@ -7,6 +7,12 @@ export class AppApiError extends Error {
   }
 }
 
+// These read routes do not interpret the regional gateway's query parameter.
+const REGIONAL_READS = new Set([
+  "/p48/roadmap", "/initial-plan/today", "/weekly-plan/current",
+  "/execution/summary", "/tasks/next", "/study-sessions/active", "/progress/projection",
+]);
+
 export async function callAppApi<T>(
   path: string,
   options: { method?: "GET" | "POST" | "PUT" | "PATCH"; body?: unknown; expectedUserId?: string } = {},
@@ -18,18 +24,28 @@ export async function callAppApi<T>(
   if (options.expectedUserId && data.session.user.id !== options.expectedUserId) {
     throw new AppApiError("UNAUTHORIZED", "Çalışma oturumu değişti.");
   }
-  const response = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/app-api${path}`,
-    {
-      method: options.method ?? "GET",
-      headers: {
-        Authorization: `Bearer ${data.session.access_token}`,
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-        "Content-Type": "application/json",
-      },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  const method = options.method ?? "GET";
+  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/app-api${path}`;
+  const init = {
+    method,
+    headers: {
+      Authorization: `Bearer ${data.session.access_token}`,
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
     },
-  );
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  };
+  const region = import.meta.env.VITE_KPSS_APP_API_REGION;
+  let response: Response | null = null;
+  if (region && method === "GET" && REGIONAL_READS.has(path)) {
+    const preferred = new URL(url);
+    preferred.searchParams.set("forceFunctionRegion", region);
+    response = await fetch(preferred.toString(), {
+      ...init, signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(4500) : undefined,
+    }).catch(() => null);
+    if (response && [502, 503, 504].includes(response.status)) response = null;
+  }
+  response ??= await fetch(url, init);
   const payload = await response.json() as T & { error?: { code?: string; message?: string } };
   if (!response.ok) {
     throw new AppApiError(payload.error?.code ?? "API_ERROR", payload.error?.message ?? "İşlem tamamlanamadı.");

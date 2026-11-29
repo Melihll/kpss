@@ -3,14 +3,12 @@ import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ResourceInspectionDrawer } from "../components/ResourceInspectionDrawer";
 import { ResourceIdentityForm } from "../components/ResourceManagement";
-import { callAppApi } from "../lib/app-api";
-import { resourceProgressPercent, type ResourcePageProgress, type ResourceProgressResponse } from "../lib/resource-progress-ui";
+import { resourceProgressPercent, type ResourcePageProgress } from "../lib/resource-progress-ui";
 import { useRoadmap } from "../hooks/useRoadmap";
-import { useResourceDiscovery } from "../hooks/useResourceDiscovery";
+import { useResourceDiscovery, useResourcePageMarks } from "../hooks/useResourceDiscovery";
 import { dateLabel, isoToday, RESOURCE_TYPE_LABELS, type ResourceForecast } from "../lib/roadmap";
 import { taskMaterialResourceId } from "../lib/today-material-actions";
 import { mergeDiscoveredResources } from "../lib/resource-discovery";
-import { inspectPageResponse } from "../lib/resource-inspection";
 import "./resources-v5.css";
 
 type ResourceState = "active" | "priority" | "queued" | "completed" | "waiting";
@@ -38,22 +36,22 @@ export function ResourcesPage() {
     () => mergeDiscoveredResources(data?.subjectForecasts ?? [], discoveredResources),
     [data, discoveredResources],
   );
-  const loading = roadmapLoading || discoveryLoading;
-  const error = roadmapError || discoveryError;
   const resourceCount = subjects.reduce((count, subject) => count + subject.resources.length, 0);
+  const loading = resourceCount === 0 && (roadmapLoading || discoveryLoading);
+  const error = discoveryError || (roadmapError && !subjects.length);
   const [subjectId, setSubjectId] = useState("");
   const [displayedSubjectId, setDisplayedSubjectId] = useState("");
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [changingSubject, setChangingSubject] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-  const [pageProgressByResource, setPageProgressByResource] = useState<Record<string, ResourcePageProgress>>({});
-  const [materialRevision, setMaterialRevision] = useState(0);
+  const pageProgressByResource = useResourcePageMarks();
   const [detailResource, setDetailResource] = useState<ResourceForecast | null>(null);
   const [detailTab, setDetailTab] = useState<"page" | "video" | "progress">("page");
   const [createFor, setCreateFor] = useState("");
   const [manageNotice, setManageNotice] = useState("");
   const managementKey = managementScope ? `${managementScope.userId}/${managementScope.profileId}` : "";
   const transitionTimer = useRef<number | null>(null);
+  const selectedByUser = useRef(false);
   const selectorRef = useRef<HTMLDivElement>(null);
   const subjectButtons = useRef<Array<HTMLButtonElement | null>>([]);
   const createButton = useRef<HTMLButtonElement>(null);
@@ -61,16 +59,12 @@ export function ResourcesPage() {
     setCreateFor("");
     requestAnimationFrame(() => createButton.current?.focus());
   }
-  useEffect(() => {
-    const refresh = () => setMaterialRevision(value => value + 1);
-    window.addEventListener('kpss:material-changed', refresh);
-    return () => window.removeEventListener('kpss:material-changed', refresh);
-  }, []);
 
   useEffect(() => {
     if (!subjects.length) return;
-    if (subjectId && subjects.some((subject) => subject.subjectId === subjectId)) return;
-    const initialId = subjects[0]!.subjectId;
+    const selected = subjects.find(subject => subject.subjectId === subjectId);
+    if (selected && (selectedByUser.current || selected.resources.length)) return;
+    const initialId = (subjects.find(subject => subject.resources.length) ?? subjects[0]!).subjectId;
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     setSubjectId(initialId);
     setDisplayedSubjectId(initialId);
@@ -101,41 +95,16 @@ export function ResourcesPage() {
     });
   }, [selectedIndex]);
 
-  const subject = subjects.find((item) => item.subjectId === displayedSubjectId) ?? subjects[0];
+  const subject = subjects.find((item) => item.subjectId === displayedSubjectId)
+    ?? subjects.find(item => item.resources.length) ?? subjects[0];
   const detailSubject = subjects.find(item => item.resources.some(resource => resource.resourceId === detailResource?.resourceId));
   const liveDetailResource = detailSubject?.resources.find(resource => resource.resourceId === detailResource?.resourceId);
   const currentIndex = subject?.resources.findIndex((resource) => !pageProgressByResource[resource.resourceId]?.completed) ?? -1;
 
-  useEffect(() => {
-    const resources = subject?.resources ?? [];
-    if (!resources.length) return;
-
-    let cancelled = false;
-    void Promise.all(resources.map(async (resource) => {
-      try {
-        const payload = await callAppApi<ResourceProgressResponse>(`/resources/${resource.resourceId}/progress`);
-        return inspectPageResponse(payload, resource.resourceId);
-      } catch {
-        return null;
-      }
-    })).then((results) => {
-      if (cancelled) return;
-      const next: Record<string, ResourcePageProgress> = {};
-      for (const progress of results) {
-        if (progress) next[progress.resourceId] = progress;
-      }
-      if (Object.keys(next).length) {
-        setPageProgressByResource((current) => ({ ...current, ...next }));
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [displayedSubjectId, subjects, materialRevision]);
 
   function selectSubject(nextId: string) {
     if (nextId === subjectId) return;
+    selectedByUser.current = true;
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     const nextIndex = subjects.findIndex((item) => item.subjectId === nextId);
     setDirection(nextIndex > selectedIndex ? "forward" : "backward");
@@ -168,6 +137,7 @@ export function ResourcesPage() {
     <header className="page-header compact-header resources-header"><div><span className="page-eyebrow">Kaynaklar</span><h1>Kaynaklarım</h1><p>KPSS P48 çalışma havuzu</p></div><div className="resource-management-header"><div className="resource-total"><strong>{loading ? "—" : resourceCount}</strong><span>kaynak</span></div>{managementScope && <button ref={createButton} className="rdi-button" type="button" aria-expanded={createFor === managementKey} onClick={() => { setManageNotice(""); setCreateFor(createFor === managementKey ? "" : managementKey); }}>Kaynak ekle</button>}</div></header>
     {managementScope && createFor === managementKey && <ResourceIdentityForm key={managementKey} scope={managementScope} initialSubjectId={subjectId} onCancel={closeCreate} onCreated={nextSubject => {
       closeCreate(); setManageNotice("Kaynak eklendi.");
+      window.dispatchEvent(new Event("kpss:material-changed"));
       void retryDiscovery().then(() => { setSubjectId(nextSubject); setDisplayedSubjectId(nextSubject); });
     }} />}
     {manageNotice && <p className="resource-management-notice" role="status">{manageNotice}</p>}
@@ -245,15 +215,16 @@ export function ResourcesPage() {
       managementScope={managementScope ?? undefined}
       onMaterialChanged={() => {
         window.dispatchEvent(new Event("kpss:material-changed"));
-        void retryRoadmap();
       }}
       onResourceCopied={(nextSubject) => {
         setDetailResource(null);
         setManageNotice("Kaynak seçtiğin derse eklendi.");
+        window.dispatchEvent(new Event("kpss:material-changed"));
         void retryDiscovery().then(() => { setSubjectId(nextSubject); setDisplayedSubjectId(nextSubject); });
       }}
       onResourceEdited={(id, identity) => {
         setDetailResource(current => current?.resourceId === id ? { ...current, resourceName: identity.name, publisher: identity.publisher } : current);
+        window.dispatchEvent(new Event("kpss:material-changed"));
         void retryDiscovery();
       }}
     />

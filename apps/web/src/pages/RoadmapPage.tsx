@@ -65,13 +65,13 @@ export function RoadmapPage() {
       : Math.min(100, ((Math.max(0, currentMonthIndex) + today.getDate() / daysInCurrentMonth) / months.length) * 100);
 
   useEffect(() => {
-    if (!months.length) return;
+    if (!months.length || months.some(month => month.month === selectedMonth)) return;
     const initialMonth = months.some((month) => month.month === currentMonth) ? currentMonth : months[0]!.month;
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     setSelectedMonth(initialMonth);
     setDisplayedMonth(initialMonth);
     setChangingMonth(false);
-  }, [currentMonth, months]);
+  }, [currentMonth, months, selectedMonth]);
 
   useEffect(() => () => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
