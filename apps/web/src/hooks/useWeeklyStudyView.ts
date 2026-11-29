@@ -1,35 +1,95 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 import { AppApiError, callAppApi } from "../lib/app-api";
-import { supabase } from "../lib/supabase";
+import { istanbulCalendarDay } from "../lib/exam-countdown";
 import type { WeeklyStudyView } from "../lib/weekly-study-view";
 
-// No retained data from a different week/account, and no late response can replace a newer read.
-export function useWeeklyStudyView(week?: string) {
-  const [state, setState] = useState<{ data: WeeklyStudyView | null; ownerId?: string; loading: boolean; error: string | null; key: string | undefined }>({ data: null, loading: true, error: null, key: week });
-  const sequence = useRef(0);
-  const load = useCallback(async () => {
-    const request = ++sequence.current;
-    setState({ data: null, loading: true, error: null, key: week });
-    try {
-      const { data: auth } = await supabase.auth.getSession();
-      const userId = auth.session?.user.id;
-      if (!userId) throw new AppApiError("UNAUTHORIZED", "Oturum bulunamadı.");
-      const data = await callAppApi<WeeklyStudyView>(`/week/view${week ? `?weekStart=${encodeURIComponent(week)}` : ""}`, { method: "GET", expectedUserId: userId });
-      const latest = await supabase.auth.getSession();
-      if (request !== sequence.current || latest.data.session?.user.id !== userId) return;
-      if (data.contractVersion !== "weekly-study-view-v1" || (week && data.weekStart !== week)) throw new AppApiError("WEEK_VIEW_UNAVAILABLE", "Haftalık veri doğrulanamadı.");
-      setState({ data, ownerId: userId, loading: false, error: null, key: week });
-    } catch (error) {
-      if (request === sequence.current) setState({ data: null, loading: false, error: error instanceof AppApiError ? error.code : "WEEK_VIEW_FAILED", key: week });
+type Snapshot = { data: WeeklyStudyView | null; ownerId?: string; loading: boolean; error: string | null };
+type Entry = {
+  snapshot: Snapshot;
+  fetchedAt: number;
+  pending?: Promise<void>;
+  listeners: Set<() => void>;
+};
+const EMPTY: Snapshot = { data: null, loading: true, error: null };
+const FRESH_MS = 45_000;
+
+// One store per signed-in owner and active exam profile. No browser storage or shared HTTP cache.
+export function createWeeklyStudyStore(ownerId: string, profileId: string) {
+  const entries = new Map<string, Entry>();
+  let revision = 0;
+  function entry(week: string) {
+    let value = entries.get(week);
+    if (value) return value;
+    if (entries.size >= 6) {
+      const unused = [...entries].find(([, item]) => !item.listeners.size && !item.pending);
+      if (unused) entries.delete(unused[0]);
     }
-  }, [week]);
-  useEffect(() => {
-    void load();
-    const refresh = () => void load();
-    window.addEventListener("kpss:execution-changed", refresh);
-    window.addEventListener("focus", refresh);
-    const auth = supabase.auth.onAuthStateChange(event => { if (["SIGNED_OUT", "SIGNED_IN", "USER_UPDATED"].includes(event)) { sequence.current++; setState({ data: null, loading: true, error: null, key: week }); window.setTimeout(refresh, 0); } });
-    return () => { sequence.current++; auth.data.subscription.unsubscribe(); window.removeEventListener("kpss:execution-changed", refresh); window.removeEventListener("focus", refresh); };
-  }, [load, week]);
-  return { ...(state.key === week ? state : { data: null, ownerId: undefined, loading: true, error: null }), retry: load };
+    value = { snapshot: EMPTY, fetchedAt: 0, listeners: new Set() };
+    entries.set(week, value);
+    return value;
+  }
+  function publish(item: Entry, value: Snapshot) {
+    if (item.snapshot === value) return;
+    item.snapshot = value;
+    item.listeners.forEach(notify => notify());
+  }
+  function read(week: string, force = false): Promise<void> {
+    const item = entry(week);
+    if (item.pending) return item.pending;
+    const sameDay = item.snapshot.data?.today === istanbulCalendarDay();
+    if (!force && sameDay && Date.now() - item.fetchedAt < FRESH_MS) return Promise.resolve();
+    if (!sameDay || item.snapshot.error) publish(item, EMPTY);
+    const attempt = revision;
+    const query = new URLSearchParams({ profileId });
+    if (week) query.set("weekStart", week);
+    item.pending = callAppApi<WeeklyStudyView>(`/week/view?${query}`, { method: "GET", expectedUserId: ownerId })
+      .then(data => {
+        if (attempt !== revision) return;
+        if (data.contractVersion !== "weekly-study-view-v1" || data.weekStart !== (week || data.currentWeek)
+          || data.profileId !== profileId) {
+          throw new AppApiError("WEEK_VIEW_UNAVAILABLE", "Haftalık veri doğrulanamadı.");
+        }
+        item.fetchedAt = Date.now();
+        publish(item, { data, ownerId, loading: false, error: null });
+      })
+      .catch(error => {
+        if (attempt !== revision) return;
+        publish(item, { data: null, loading: false, error: error instanceof AppApiError ? error.code : "WEEK_VIEW_FAILED" });
+      })
+      .finally(() => { if (attempt === revision) item.pending = undefined; });
+    return item.pending;
+  }
+  return {
+    read,
+    snapshot: (week: string) => entries.get(week)?.snapshot ?? EMPTY,
+    subscribe(week: string, notify: () => void) {
+      const item = entry(week);
+      item.listeners.add(notify);
+      return () => { item.listeners.delete(notify); };
+    },
+    invalidate() {
+      revision++;
+      for (const item of entries.values()) {
+        item.pending = undefined;
+        item.fetchedAt = 0;
+        publish(item, EMPTY);
+      }
+    },
+    refreshActive(force = false) {
+      for (const [week, item] of entries) if (item.listeners.size) void read(week, force);
+    },
+  };
+}
+
+export const WeeklyStudyScope = createContext<ReturnType<typeof createWeeklyStudyStore> | null>(null);
+
+export function useWeeklyStudyView(week?: string) {
+  const store = useContext(WeeklyStudyScope);
+  const key = week ?? "";
+  const subscribe = useCallback((notify: () => void) => store?.subscribe(key, notify) ?? (() => undefined), [store, key]);
+  const snapshot = useCallback(() => store?.snapshot(key) ?? EMPTY, [store, key]);
+  const state = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  useEffect(() => { void store?.read(key); }, [store, key]);
+  const retry = useCallback(() => store?.read(key, true), [store, key]);
+  return { ...state, retry };
 }

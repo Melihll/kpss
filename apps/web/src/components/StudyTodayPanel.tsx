@@ -54,6 +54,19 @@ interface ActiveSessionResponse {
   paused?: boolean;
   closedBreakSeconds?: number;
 }
+type StartSessionResponse = ActiveSessionResponse & {
+  lifecycle?: ActiveSession["lifecycle"];
+  physicalCapture?: PhysicalFinishCapture | null;
+  idempotent?: boolean;
+};
+interface ManualTodayResponse {
+  supported: boolean;
+  tasks: RoadmapTask[];
+  summary: Summary;
+  upcomingStartDate: string | null;
+  upcomingTasks?: RoadmapTask[];
+  upcomingWeekStartDate?: string | null;
+}
 interface Recommendation { task: RoadmapTask; reason: string; remainingMinutes: number }
 interface DailyPlanSummary {
   date?: string;
@@ -86,7 +99,7 @@ const REASON_LABELS: Record<string, string> = {
   default: "Sıradaki çalışma görevin.",
 };
 
-export function StudyTodayPanel({ focus = false, visible = true, acceptedToday = false, displayName = "Öğrenci", motionOff = false, onToggleMotion, onCoach, headerAction, onFocusLockChange }: { focus?: boolean; visible?: boolean; acceptedToday?: boolean; displayName?: string; motionOff?: boolean; onToggleMotion?: () => void; onCoach: (context: CoachDrawerEntryContext) => void; headerAction?: ReactNode; onFocusLockChange?: (locked: boolean) => void }) {
+export function StudyTodayPanel({ ownerId, profileId, focus = false, visible = true, acceptedToday = false, displayName = "Öğrenci", motionOff = false, onToggleMotion, onCoach, headerAction, onFocusLockChange }: { ownerId?: string; profileId?: string; focus?: boolean; visible?: boolean; acceptedToday?: boolean; displayName?: string; motionOff?: boolean; onToggleMotion?: () => void; onCoach: (context: CoachDrawerEntryContext) => void; headerAction?: ReactNode; onFocusLockChange?: (locked: boolean) => void }) {
   const liveTodayPhone = useTodayPhone(acceptedToday && visible && !focus);
   const location = useLocation();
   const navigate = useNavigate();
@@ -95,7 +108,7 @@ export function StudyTodayPanel({ focus = false, visible = true, acceptedToday =
   const [preferredTaskId, setPreferredTaskId] = useState<string | null>(null);
   const requestedId = new URLSearchParams(location.search).get("task");
   useEffect(() => { if (visible) setVisited(true); if (requestedId) setPreferredTaskId(requestedId); }, [visible, requestedId]);
-  const { data: roadmap, error: roadmapError, loading: roadmapLoading } = useRoadmap({ enabled: visible });
+  const { data: roadmap, error: roadmapError, loading: roadmapLoading } = useRoadmap({ enabled: visible && !focus });
   const [tasks, setTasks] = useState<RoadmapTask[]>([]);
   const [active, setActive] = useState<ActiveSession | null>(null);
   const [activeBreak, setActiveBreak] = useState<ActiveBreak | null>(null);
@@ -129,52 +142,74 @@ export function StudyTodayPanel({ focus = false, visible = true, acceptedToday =
   const [actionError, setActionError] = useState<string | null>(null);
   const [pageDraft, setPageDraft] = useState("");
   const loadRevision = useRef(0);
+  const actionPending = useRef(false);
+  const mounted = useRef(false);
+  const visitedRoute = useRef(false);
 
-  const load = useCallback(async () => {
+  const applyActive = useCallback((result: ActiveSessionResponse) => {
+    setActive(result.session);
+    setActiveBreak(result.break ?? null);
+    setPaused(Boolean(result.paused));
+    setClosedBreakSeconds(Math.max(0, Number(result.closedBreakSeconds ?? 0)));
+  }, []);
+
+  const load = useCallback(async (includeToday = true) => {
     const revision = ++loadRevision.current;
+    const scope = ownerId === undefined ? undefined : { expectedUserId: ownerId };
+    const readActive = () => callAppApi<ActiveSessionResponse>("/study-sessions/active", scope);
     try {
-      const initial = await callAppApi<{ supported: boolean; tasks: RoadmapTask[]; summary: Summary; upcomingStartDate: string | null; upcomingTasks?: RoadmapTask[]; upcomingWeekStartDate?: string | null }>("/initial-plan/today").catch((caught) => {
+      if (!includeToday) {
+        const result = await readActive();
+        if (revision === loadRevision.current) applyActive(result);
+        return;
+      }
+      const initialRead = callAppApi<ManualTodayResponse>("/initial-plan/today", scope).catch((caught) => {
         // Optional capability on older backends; existing pilot reads remain available.
         if (caught instanceof AppApiError && ["NOT_FOUND", "INITIAL_PLAN_UNAVAILABLE"].includes(caught.code)) return null;
         if (!(caught instanceof AppApiError)) return null;
         throw caught;
       });
-      const [planResult, activeResult, summaryResult] = await Promise.all([
-        initial?.supported ? Promise.resolve(initial) : callAppApi<{ tasks: RoadmapTask[] }>("/weekly-plan/current"),
-        callAppApi<ActiveSessionResponse>("/study-sessions/active"),
-        initial?.supported ? Promise.resolve(initial.summary) : callAppApi<Summary>("/execution/summary"),
-      ]);
+      const todayRead = initialRead.then(async initial => {
+        const [planResult, summaryResult] = initial?.supported ? [initial, initial.summary] : await Promise.all([
+          callAppApi<{ tasks: RoadmapTask[] }>("/weekly-plan/current", scope),
+          callAppApi<Summary>("/execution/summary", scope),
+        ]);
+        return { initial, planResult, summaryResult };
+      });
+      const [{ initial, planResult, summaryResult }, activeResult] = await Promise.all([todayRead, readActive()]);
       if (revision !== loadRevision.current) return;
       setTasks((planResult.tasks ?? []).filter((task) => task.status !== "cancelled"));
       setInitialPlan(Boolean(initial?.supported));
       setUpcomingDate(initial?.supported ? initial.upcomingStartDate : null);
       setUpcomingTasks(initial?.supported ? initial.upcomingTasks ?? initial.tasks : []);
       setUpcomingWeek(initial?.supported ? initial.upcomingWeekStartDate ?? null : null);
-      setActive(activeResult.session);
-      setActiveBreak(activeResult.break ?? null);
-      setPaused(Boolean(activeResult.paused));
-      setClosedBreakSeconds(Math.max(0, Number(activeResult.closedBreakSeconds ?? 0)));
+      applyActive(activeResult);
       setSummary({ ...summaryResult, dailyPlan: summaryResult.dailyPlan ?? EMPTY_DAILY_PLAN });
       if (!activeResult.session && !initial?.supported) {
         try {
-          const next = await callAppApi<Recommendation>("/tasks/next");
+          const next = await callAppApi<Recommendation>("/tasks/next", scope);
           if (revision === loadRevision.current) setRecommendation(next);
         } catch { if (revision === loadRevision.current) setRecommendation(null); }
       } else setRecommendation(null);
       if (revision === loadRevision.current) setError(false);
     } catch (caught) {
       console.error("TODAY_LOAD_FAILED", caught);
-      if (revision === loadRevision.current) setError(true);
-    } finally { if (revision === loadRevision.current) setLoading(false); }
-  }, []);
+      if (includeToday && revision === loadRevision.current) setError(true);
+    } finally { if (includeToday && revision === loadRevision.current) setLoading(false); }
+  }, [ownerId, applyActive]);
   const { openTaskMaterial, materialDrawer } = useTaskMaterialDrawer(() => void load());
 
   useEffect(() => {
-    void load();
-    const refresh = () => void load();
+    mounted.current = true;
+    return () => { mounted.current = false; loadRevision.current++; };
+  }, []);
+  useEffect(() => {
+    if (visible || !visitedRoute.current) void load(visible);
+    visitedRoute.current = true;
+    const refresh = () => { if (!actionPending.current) void load(visible); };
     window.addEventListener("kpss:execution-changed", refresh);
-    return () => { loadRevision.current++; window.removeEventListener("kpss:execution-changed", refresh); };
-  }, [load]);
+    return () => window.removeEventListener("kpss:execution-changed", refresh);
+  }, [load, visible]);
   useEffect(() => { setPageDraft(active?.physicalCapture ? String(active.physicalCapture.startPageBoundary) : ""); }, [active?.id]);
   useEffect(() => {
     if (visible) return;
@@ -209,15 +244,16 @@ export function StudyTodayPanel({ focus = false, visible = true, acceptedToday =
     return () => window.clearInterval(timer);
   }, [active, activeBreak?.started_at, closedBreakSeconds, paused]);
 
-  const actionPending = useRef(false);
-  async function act<T>(action: () => Promise<T>): Promise<T | null> {
+  async function act<T>(action: () => Promise<T>, update: (result: T) => void | Promise<void> = () => load()): Promise<T | null> {
     if (actionPending.current) return null;
     actionPending.current = true;
     setBusy(true);
     setActionError(null);
     try {
       const result = await action();
-      await load();
+      if (!mounted.current) return null;
+      await update(result);
+      if (!mounted.current) return null;
       window.dispatchEvent(new Event("kpss:execution-changed"));
       return result;
     } catch (caught) {
@@ -230,7 +266,24 @@ export function StudyTodayPanel({ focus = false, visible = true, acceptedToday =
   async function startStudy(taskId: string) {
     if (actionPending.current) return;
     setCompletionNotice(null);
-    const result = await act(() => callAppApi("/study-sessions/start", { method: "POST", body: { taskId, entrySource: "web" } }));
+    const scope = ownerId === undefined ? {} : { expectedUserId: ownerId };
+    const matchesTask = (session: ActiveSession | null) => Boolean(session?.id && session.task_id === taskId
+      && (!ownerId || session.user_id === ownerId) && (!profileId || session.exam_profile_id === profileId)
+      && Number.isFinite(Date.parse(session.started_at)));
+    const result = await act(() => callAppApi<StartSessionResponse>("/study-sessions/start", {
+      ...scope, method: "POST", body: { taskId, entrySource: "web" },
+    }), async receipt => {
+      // Existing physical-session replays can already have breaks. Fetch just that session in this case.
+      const normalized = receipt.idempotent || !matchesTask(receipt.session)
+        ? await callAppApi<ActiveSessionResponse>("/study-sessions/active", scope) : receipt;
+      if (!normalized.session || !matchesTask(normalized.session)) throw new Error("SESSION_START_UNVERIFIED");
+      if (!mounted.current) return;
+      loadRevision.current++;
+      applyActive({ ...normalized, session: {
+        ...normalized.session, lifecycle: normalized.session.lifecycle ?? (normalized === receipt ? receipt.lifecycle : undefined),
+        physicalCapture: normalized.session.physicalCapture ?? (normalized === receipt ? receipt.physicalCapture : undefined),
+      } });
+    });
     if (result !== null && !focus) {
       onFocusLockChange?.(true);
       navigate("/session");
